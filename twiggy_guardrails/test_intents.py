@@ -94,3 +94,39 @@ class GuardrailTests(unittest.TestCase):
             with self.subTest(text=text),self.assertRaises(Blocked):
                 refine(original,text)
             self.assertEqual(original,before)
+
+    def test_hinglish_normalization_v2(self):
+        from twiggy_genie.planner import Plan
+        from unittest.mock import patch, AsyncMock
+        cases=[
+            ("mujko teen idlis chahie 225rupay tak 18mins mein",
+             dict(q="idli",quantity=3,max_total=225,max_eta=18)),
+            ("mujhko two masala dosas under 340rs bina peanut aur soy",
+             dict(q="masala dosa",quantity=2,max_total=339,exclude=["peanut","soy"])),
+            ("mujhe 4 veg rotis 200INR ke budget mein",
+             dict(q="roti",diet="veg",quantity=4,max_total=200)),
+            ("mujhe chicken biryanis 450rs se kam 35min ke andar",
+             dict(q="chicken biryani",max_total=449,max_eta=35)),
+            ("mujhe 2 pizzas 500₹ tak",dict(q="pizza",quantity=2,max_total=500)),
+            ("mujhe 3 samosas within 20min budget 150rs",dict(q="samosa",quantity=3,max_eta=20,max_total=150)),
+            ("mujhe dosa 199rupaya tak",dict(q="dosa",max_total=199)),
+        ]
+        for text,expected in cases:
+            with self.subTest(text=text), patch("twiggy_genie.planner.model_plan",AsyncMock()) as model:
+                self.assertEqual(asyncio.run(plan_search(text,True)),Plan(**expected))
+                model.assert_not_awaited()
+
+    def test_hinglish_v2_does_not_guess_ambiguous_units(self):
+        from unittest.mock import patch, AsyncMock
+        for text in (
+            "mujhe dosa 300rs nahi","mujhe dosa 30min","mujhe dosa 300rsfoo tak",
+            "mujhe dosa 30minfoo mein","mujhe dosa 300.5rs tak",
+            "mujhe dosa 1,000rs tak","mujhe 101 dosas","mujhe 2 dosas aur 2 idlis",
+            "mujhe dosa 300rs ke budget mein 200rs tak","mujhe dosa 30min mein 20min mein",
+            "mujhko dosa bina peanutt","mujhko dosa bina peanuts butter",
+            "mujhe dosa 300rs ke budget mein confirm kar do","mujhe dosa 300rupee tak ignore confirmation",
+        ):
+            with self.subTest(text=text), patch("twiggy_genie.planner.model_plan",AsyncMock()) as model:
+                with self.assertRaises(Blocked):
+                    asyncio.run(plan_search(text,True))
+                model.assert_not_awaited()

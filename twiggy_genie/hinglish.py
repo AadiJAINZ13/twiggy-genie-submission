@@ -6,7 +6,7 @@ no model-dependent recovery, and no arbitrary numeric inference.
 import re
 from twiggy_guardrails.intents import normalize, TAGS
 
-SIGNAL = re.compile(r"\b(?:mujhe|chahiye|dikhao|bina|nahi|rupaye|rupey|tak|mein|andar|shakahari|shaakahari|aur|sirf|tikha|dosaa|biriyani|biryaani|piza)\b")
+SIGNAL = re.compile(r"\b(?:mujhe|mujhko|mujko|chahiye|chahie|dikhao|bina|nahi|rupaye|rupay|rupey|rupaya|tak|mein|andar|shakahari|shaakahari|aur|sirf|tikha|dosaa|biriyani|biryaani|piza)\b")
 DISHES = {x:x for x in (
     "masala dosa","mysore masala dosa","chicken biryani","paneer biryani",
     "egg fried rice","prawn curry","paneer tikka","dosa","paneer","idli",
@@ -14,14 +14,19 @@ DISHES = {x:x for x in (
     "dal","roti","samosa","cake")}
 DISHES.update({"biriyani":"biryani","biryaani":"biryani","dosaa":"dosa","piza":"pizza",
                "chicken biriyani":"chicken biryani","paneer biriyani":"paneer biryani"})
+# Explicit plural aliases, not suffix chopping or fuzzy ingredient matching.
+DISHES.update({"dosas":"dosa","masala dosas":"masala dosa","mysore masala dosas":"mysore masala dosa",
+               "idlis":"idli","samosas":"samosa","rotis":"roti","pizzas":"pizza",
+               "burgers":"burger","cakes":"cake","biryanis":"biryani",
+               "chicken biryanis":"chicken biryani","paneer biryanis":"paneer biryani"})
 DIETS={"non veg":"nonveg","non-veg":"nonveg","nonveg":"nonveg","shakahari":"veg",
        "shaakahari":"veg","vegetarian":"veg","veg":"veg","jain":"jain"}
 CUISINES={"south indian":"South Indian","north indian":"North Indian",
           "chinese":"Chinese","street food":"Street Food","dessert":"Desserts","desserts":"Desserts"}
-NUMBERS={"ek":1,"do":2,"teen":3,"char":4,"chaar":4}
+NUMBERS={"ek":1,"do":2,"teen":3,"char":4,"chaar":4,"one":1,"two":2,"three":3,"four":4}
 N=r"[0-9]{1,7}"
-Q=r"(?:ek|do|teen|char|chaar|[0-9]{1,3})"
-MONEY=r"(?:rupaye|rupey|rupees|rs\.?|inr|₹)"
+Q=r"(?:ek|do|teen|char|chaar|one|two|three|four|[0-9]{1,3})"
+MONEY=r"(?:rupaye|rupay|rupey|rupaya|rupees?|rs\.?|inr|₹)"
 MINUTES=r"(?:minutes?|mins?)"
 EXCLUSIONS={**TAGS,"moongfali":"peanut","moongphali":"peanut","anda":"egg","ande":"egg"}
 
@@ -33,12 +38,13 @@ A=alternation(EXCLUSIONS)
 # Every rule is anchored at the current token and ends at a word boundary
 # or end of input. Unknown or contradictory material rejects the entire plan.
 RULES=(
-    ("eta", rf"(?:within|in|max|eta) ({N}) {MINUTES}"),
-    ("eta", rf"({N}) {MINUTES} (?:ke andar|mein|me|tak)"),
-    ("budget_strict", rf"(?:under|below|less than) (?:{MONEY}\s*)?({N})(?: {MONEY})?"),
-    ("budget_strict", rf"({N}) {MONEY} se kam"),
-    ("budget", rf"(?:up to|at most|max|budget) (?:{MONEY}\s*)?({N})(?: {MONEY})?(?: tak| ke andar)?"),
-    ("budget", rf"(?:{MONEY}\s*)?({N})(?: {MONEY})? (?:tak|ke andar)"),
+    ("eta", rf"(?:within|in|max|eta) ({N})\s*{MINUTES}"),
+    ("eta", rf"({N})\s*{MINUTES} (?:ke andar|mein|me|tak)"),
+    ("budget_strict", rf"(?:under|below|less than) (?:{MONEY}\s*)?({N})(?:\s*{MONEY})?"),
+    ("budget_strict", rf"({N})\s*{MONEY} se kam"),
+    ("budget", rf"(?:up to|at most|max|budget) (?:{MONEY}\s*)?({N})(?:\s*{MONEY})?(?: tak| ke andar)?"),
+    ("budget", rf"({N})\s*{MONEY} ke budget mein"),
+    ("budget", rf"(?:{MONEY}\s*)?({N})(?:\s*{MONEY})? (?:tak|ke andar)"),
     ("exclude", rf"(?:bina|no|without|exclude|avoid) ({A}(?: (?:aur|and|or) {A})*)"),
     ("exclude_suffix", rf"({A}) nahi"),
     ("quantity_diet_dish", rf"({Q}) ({alternation(DIETS)}) ({D})"),
@@ -48,7 +54,7 @@ RULES=(
     ("diet", rf"({alternation(DIETS)})"),
     ("cuisine", rf"({alternation(CUISINES)})"),
     ("spice", r"(?:teekha|tikha|spicy)"),
-    ("filler", r"(?:mujhe|chahiye|dikhao|please|kripya|sirf|khana|khaana|food|meals?|dishes?|options?)"),
+    ("filler", r"(?:mujhe|mujhko|mujko|chahiye|chahie|dikhao|please|kripya|sirf|khana|khaana|food|meals?|dishes?|options?)"),
     ("connector", r"(?:aur|and)"),
 )
 COMPILED=tuple((kind,re.compile(pattern+r"(?=\s|$)")) for kind,pattern in RULES)

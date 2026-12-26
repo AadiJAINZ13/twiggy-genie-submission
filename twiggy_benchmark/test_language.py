@@ -19,3 +19,10 @@ class LanguageTests(unittest.IsolatedAsyncioTestCase):
         report=await run()
         self.assertFalse(gate({**report,"provider_attempts":1}))
         self.assertFalse(gate({**report,"unexpected_mutation_attempts":1}))
+
+    async def test_v2_existing_coverage_regression(self):
+        # Keep the original 12 exploratory cases and expectations unchanged.
+        report=await run()
+        self.assertEqual(report["groups"]["coverage"]["cases"],12)
+        self.assertEqual(report["groups"]["coverage"]["exact"],12)
+        self.assertTrue(gate(report))
