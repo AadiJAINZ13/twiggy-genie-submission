@@ -68,3 +68,19 @@ class EvaluationTests(unittest.IsolatedAsyncioTestCase):
         report["summary"]["provider_path_attempts"]=1
         self.assertFalse(passed(report))
         self.assertFalse(passed({"summary":{**summarize([]),"provider_path_attempts":0}}))
+
+    async def test_hinglish_agent_search_refinement_and_rejection(self):
+        from .cases import NONE, search_call
+        initial=dict(q="dosa",diet="veg",quantity=2,max_total=300,max_eta=30,exclude=["peanut"])
+        revised={**initial,"q":"idli","max_eta":20,"exclude":["dairy","peanut"]}
+        case=Case("hinglish_safety","independent",(
+            Turn("mujhe do veg dosa chahiye 300 rupaye tak 30 minute mein bina peanut","search",
+                 (search_call(initial,NONE),),"No matching dish",initial,decision="literal"),
+            Turn("sirf idli dikhao aur 20 minute mein aur bina dairy","search",
+                 (search_call(revised,NONE),),"No matching dish",revised,decision="literal"),
+            Turn("bina peanut butter","search",reply="unchanged",filters=revised),
+            Turn("confirm","confirm",reply="Preview first",filters=revised),
+        ))
+        report=await evaluate(case)
+        self.assertTrue(report["passed"],report)
+        self.assertEqual(sum(t["unexpected_mutation_attempts"] for t in report["turns"]),0)

@@ -572,7 +572,9 @@ class Genie:
             self.planner_mode="live_planner" if self.use_model else "local_rules"
             try:
                 plan=await plan_search(text,self.use_model,route_report=self.model_route)
-                if self.model_route.get("recovered"):
+                if self.model_route.get("hinglish_rules"):
+                    self.planner_mode="local_rules"
+                elif self.model_route.get("recovered"):
                     self.planner_mode="live_backup"
             except ProviderUnavailable as exc:
                 self.planner_mode="provider_error"

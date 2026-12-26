@@ -60,6 +60,20 @@ def refine(previous, message):
     Allergen exclusions are additive and can never be removed by this path.
     """
     plan = Plan.model_validate(previous)
+    from twiggy_genie.hinglish import parse_hinglish
+    try:
+        fields = parse_hinglish(message)
+        if fields is not None:
+            updates = plan.model_dump()
+            if "exclude" in fields:
+                fields["exclude"] = sorted(set(plan.exclude) | set(fields["exclude"]))
+            if "diet" in fields and plan.diet != "any" and fields["diet"] != plan.diet:
+                if not (plan.diet == "veg" and fields["diet"] == "jain"):
+                    raise ValueError("Diet conflict.")
+            updates.update(fields)
+            return Plan.model_validate(updates)
+    except ValueError as error:
+        raise Blocked("Hinglish edit unclear or conflicting. Search filters unchanged.") from error
     parts = re.split(r"\s*,\s*|\s+(?:and|aur)\s+", message.lower().strip())
     if len(parts) > 5 or any(not p.strip() for p in parts):
         raise Blocked(HELP)

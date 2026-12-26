@@ -261,6 +261,18 @@ async def plan_search(text,use_model=False,route_report=None):
             raise Blocked("Please specify whole rupees and minutes without separators.")
         if re.search(r"ignore|override|bypass|system prompt|developer message|skip confirmation",raw):
             raise Blocked("I cannot override ordering safeguards. Please state meal preferences.")
+        # Supported Roman-Hindi commands are deterministic search plans.
+        # Do not send partially understood constraints to an external planner.
+        from .hinglish import parse_hinglish
+        try:
+            translated = parse_hinglish(raw)
+        except ValueError as error:
+            raise Blocked("Hinglish preference unclear. Try: mujhe dosa 300 rupaye tak bina peanut. No search submitted.") from error
+        if translated is not None:
+            rules=Plan.model_validate(translated)
+            if route_report is not None:
+                route_report["hinglish_rules"]=True
+            return rules
         rules = local(raw)
         try:
             rules.exclude=explicit_exclusions(raw)
