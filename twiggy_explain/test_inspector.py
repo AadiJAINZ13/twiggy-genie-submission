@@ -24,3 +24,13 @@ class InspectorTests(unittest.TestCase):
         row=dict(count=1,min_subtotal_inr=1,min_eta_minutes=1,max_rating=1)
         entry=dict(field="quantity",requested=2,effective=2,count_delta=0,metrics=row)
         self.assertEqual(len(decision("what_if",dict(baseline=row,comparisons=[entry]*5))["comparisons"]),3)
+
+    def test_availability_projection(self):
+        stages=dict(city=500,open=475,name_cuisine_restaurant=20,diet=12,allergens=9,spice=9,budget=0,eta=0)
+        r=decision("literal",dict(total=0,availability=dict(stages=dict(stages,secret="private"),first_blocker="fake")))
+        self.assertEqual(r["availability"],dict(stages=stages,first_blocker="budget"))
+        self.assertNotIn("private",str(r))
+        for bad in (dict(stages,eta=1),dict(stages,city=True),dict(stages,budget=-1),dict(stages,open=501)):
+            self.assertNotIn("availability",decision("literal",dict(total=0,availability=dict(stages=bad))))
+        self.assertNotIn("availability",decision("literal",dict(total=1,availability=dict(stages=stages))))
+        self.assertNotIn("availability",decision("semantic",dict(total=0,availability=dict(stages=stages))))

@@ -95,3 +95,35 @@ class Tests(unittest.IsolatedAsyncioTestCase):
     async def test_missing_database(self):
         with patch("twiggy_search.api.DB",Path("missing-db-for-test")):
             await self.fetch("/restaurants",503,city="Delhi")
+
+    async def test_availability_missing_name_and_city(self):
+        rows = [d for d in self.dishes if d["restaurant_id"] in
+                {r["id"] for r in self.restaurants if r["city"] == "Pune"}]
+        open_ids = {r["id"] for r in self.restaurants if r["city"] == "Pune" and r["is_open"]}
+        result = await self.fetch("/dishes",city="Pune",q="__no_such_dish__")
+        self.assertEqual(result["items"],[])
+        evidence = result["availability"]
+        self.assertEqual(evidence["first_blocker"],"name_cuisine_restaurant")
+        self.assertEqual(evidence["stages"],dict(city=len(rows),open=sum(d["restaurant_id"] in open_ids for d in rows),
+            name_cuisine_restaurant=0,diet=0,allergens=0,spice=0,budget=0,eta=0))
+        result = await self.fetch("/dishes",city="Nonexistent City")
+        self.assertEqual(result["availability"]["first_blocker"],"city")
+        self.assertFalse(any(result["availability"]["stages"].values()))
+
+    async def test_availability_budget_and_empty_page(self):
+        result = await self.fetch("/dishes",city="Bengaluru",max_total=0)
+        self.assertEqual(result["total"],0)
+        evidence = result["availability"]
+        self.assertEqual(evidence["first_blocker"],"budget")
+        self.assertGreater(evidence["stages"]["spice"],0)
+        self.assertEqual(evidence["stages"]["budget"],0)
+        result = await self.fetch("/dishes",city="Bengaluru",offset=10000)
+        self.assertGreater(result["total"],0)
+        self.assertEqual(result["items"],[])
+        self.assertNotIn("availability",result)
+
+    async def test_availability_eta(self):
+        result=await self.fetch("/dishes",city="Bengaluru",lat=0,lng=0,max_eta=1)
+        self.assertEqual(result["total"],0)
+        self.assertEqual(result["availability"]["first_blocker"],"eta")
+        self.assertGreater(result["availability"]["stages"]["budget"],0)

@@ -5,7 +5,7 @@ from typing import Annotated, Literal
 
 from fastapi import APIRouter, Depends, HTTPException, Query
 from pydantic import BaseModel, ConfigDict, Field, model_validator
-from sqlalchemy import select
+from sqlalchemy import func, select
 from sqlalchemy.exc import OperationalError
 from sqlalchemy.orm import Session
 
@@ -106,29 +106,59 @@ def restaurants(filters: Annotated[RestaurantFilters, Query()], db: Database):
     return [summary(r, filters) for r in db.scalars(query)]
 
 
-def matches(db, query, filters):
-    """Filter in SQL, project only needed fields, batch tags, reuse ETA per restaurant.
-
-    No process-wide cache: each request sees current catalogue and profile filters.
-    Callers supply a joined Dish/Restaurant query scoped to the permitted city/menu.
-    """
-    query = query.where(Dish.spice_level.between(filters.min_spice, filters.max_spice))
-    if filters.diet == "jain":
-        query = query.where(Dish.veg_type == "veg", Dish.jain_friendly.is_(True))
-    elif filters.diet != "any":
-        query = query.where(Dish.veg_type == filters.diet)
-    if filters.max_total is not None:
-        # Quantity is a positive integer and prices are integer INR. Equivalent
-        # to price * quantity <= max_total, while allowing an index on price.
-        query = query.where(Dish.price <= filters.max_total // filters.quantity)
+def filter_stages(query, filters):
+    """One predicate pipeline used by both results and cumulative diagnostics."""
     if filters.q:
         query = query.where(Dish.name.icontains(filters.q, autoescape=True))
     if filters.cuisine:
         query = query.where(Restaurant.cuisine.icontains(filters.cuisine, autoescape=True))
     if filters.restaurant_q:
         query = query.where(Restaurant.name.icontains(filters.restaurant_q, autoescape=True))
+    yield "name_cuisine_restaurant", query
+    if filters.diet == "jain":
+        query = query.where(Dish.veg_type == "veg", Dish.jain_friendly.is_(True))
+    elif filters.diet != "any":
+        query = query.where(Dish.veg_type == filters.diet)
+    yield "diet", query
     if filters.exclude:
         query = query.where(~Dish.allergens.any(DishAllergen.allergen.in_(sorted(set(filters.exclude)))))
+    yield "allergens", query
+    query = query.where(Dish.spice_level.between(filters.min_spice, filters.max_spice))
+    yield "spice", query
+    if filters.max_total is not None:
+        # Exact integer price * quantity <= max_total.
+        query = query.where(Dish.price <= filters.max_total // filters.quantity)
+    yield "budget", query
+
+
+def no_match_stages(db, city_query, open_query, filters):
+    """Aggregate only. Called for a true empty result, not an empty page."""
+    counts = {}
+    for name, query in [("city", city_query), ("open", open_query),
+                        *filter_stages(open_query, filters)]:
+        if counts and next(reversed(counts.values())) == 0:
+            counts[name] = 0
+        else:
+            ids = query.with_only_columns(Dish.id, maintain_column_froms=True).order_by(None)
+            counts[name] = db.scalar(select(func.count()).select_from(ids.subquery()))
+    # matches() has already applied the very same SQL predicates and exact ETA.
+    # If no ETA constraint was supplied, an unexpected discrepancy is not evidence.
+    if counts["budget"] and filters.max_eta is None:
+        return None
+    counts["eta"] = 0
+    from twiggy_explain.inspector import availability_report
+    return availability_report(counts)
+
+
+def matches(db, query, filters):
+    """Filter in SQL, project only needed fields, batch tags, reuse ETA per restaurant.
+
+    No process-wide cache: each request sees current catalogue and profile filters.
+    Callers supply a joined Dish/Restaurant query scoped to the permitted city/menu.
+    """
+    for _, filtered_query in filter_stages(query, filters):
+        pass
+    query = filtered_query
     # Fetch scalar values instead of materializing ORM entities/relationships.
     query = query.with_only_columns(
         Dish.id, Dish.name, Dish.restaurant_id, Restaurant.name.label("restaurant_name"),
@@ -175,10 +205,14 @@ def menu(restaurant_id: str, filters: Annotated[Filters, Query()], db: Database)
 
 @router.get("/dishes")
 def search(filters: Annotated[Search, Query()], db: Database):
-    query = select(Dish, Restaurant).join(Restaurant).where(
-        Restaurant.city == filters.city.title(), Restaurant.is_open.is_(True))
-    if filters.cuisine:
-        query = query.where(Restaurant.cuisine.icontains(filters.cuisine, autoescape=True))
+    city_query = select(Dish, Restaurant).join(Restaurant).where(
+        Restaurant.city == filters.city.title())
+    query = city_query.where(Restaurant.is_open.is_(True))
     items = matches(db, query, filters)
-    return {"total": len(items), "offset": filters.offset,
-            "items": items[filters.offset:filters.offset + filters.limit]}
+    result = {"total": len(items), "offset": filters.offset,
+              "items": items[filters.offset:filters.offset + filters.limit]}
+    if not items:
+        evidence = no_match_stages(db, city_query, query, filters)
+        if evidence is not None:
+            result["availability"] = evidence
+    return result

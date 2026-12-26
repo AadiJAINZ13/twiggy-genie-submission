@@ -7,6 +7,31 @@ def number(v):
 def metrics(data):
     return {k:number(data.get(k)) for k in ("count","min_subtotal_inr","min_eta_minutes","max_rating")}
 
+AVAILABILITY_STAGES = {
+    "city": "Catalogue city",
+    "open": "Open restaurants",
+    "name_cuisine_restaurant": "Dish, cuisine or restaurant match",
+    "diet": "Diet preference",
+    "allergens": "Catalogue allergen exclusions",
+    "spice": "Spice preference",
+    "budget": "Total budget",
+    "eta": "Delivery ETA",
+}
+
+
+def availability_report(counts):
+    """Validate and project only monotonic integer counts; never raw candidates."""
+    if not isinstance(counts, dict):
+        return None
+    stages = {key: counts.get(key) for key in AVAILABILITY_STAGES}
+    values = list(stages.values())
+    if (any(type(v) is not int or v < 0 for v in values)
+            or any(b > a for a, b in zip(values, values[1:]))
+            or values[-1] != 0):
+        return None
+    return {"stages": stages, "first_blocker": next(k for k, v in stages.items() if v == 0)}
+
+
 def decision(kind,result):
     """Explicit projection: no prompts, tokens, coordinates, IDs or owner data."""
     if kind=="what_if":
@@ -22,6 +47,12 @@ def decision(kind,result):
                                for p in result.get("proposals",[])[:2] if p.get("field") in ("max_total","max_eta")])
     if kind in ("literal","semantic","graph","recommendation","pareto","alternative"):
         report=dict(kind=kind,total=number(result.get("total")))
+        if kind=="literal" and report["total"] == 0:
+            raw = result.get("availability")
+            if isinstance(raw, dict):
+                evidence = availability_report(raw.get("stages"))
+                if evidence is not None:
+                    report["availability"] = evidence
         if kind=="graph":
             report["graph"]={k:number(result.get("graph",{}).get(k)) for k in ("nodes","edges","visited","max_depth")}
         if kind=="pareto":

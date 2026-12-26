@@ -131,6 +131,8 @@ const source=fs.readFileSync(path.join(__dirname,'ui.js'),'utf8');
  assert.ok($('decision').textContent.includes("count change: +9"));
  receive({answer:'Proposals',decision:{kind:'negotiation',baseline_count:0,proposals:[{field:'max_total',current:100,proposed:120,matches_at_minimum:2}]}});
  assert.match($('decision').textContent,/Preference negotiation.*100 → 120.*approval required/);
+ receive({answer:'No matching dish',decision:{kind:'literal',total:0,availability:{first_blocker:'budget',stages:{city:500,open:475,name_cuisine_restaurant:20,diet:12,allergens:9,spice:9,budget:0,eta:0}}},choices:[]});
+ assert.match($('decision').textContent,/Availability inspector.*First empty stage: Total budget.*Catalogue city: 500.*Total budget: 0.*No constraints changed/);
  receive({problem:'Interrupted'});assert.match($('decision').textContent,/no current evidence/);
  receive({answer:'Checkout outcome uncertain',choices:[],recovery_pending:true});
  assert.ok(historyBox.textContent.includes('Recover checkout'));

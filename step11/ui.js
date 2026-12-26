@@ -186,6 +186,19 @@ function inspectDecision(e){
   const f=e.filters, chips=node(target,'div','','chips');node(target,'small','Requested filters; saved preferences also apply.');
   for(const value of [f.q,f.cuisine,f.restaurant_q,f.diet!=='any'&&f.diet,f.quantity!=null?'Qty '+f.quantity:'',f.max_total!=null?'Budget ≤ ₹'+f.max_total:'',f.max_eta!=null?'ETA ≤ '+f.max_eta+' min':'',f.min_spice?'Spice ≥ '+f.min_spice:'',...(f.exclude||[]).map(x=>'Exclude '+x)])if(value)node(chips,'span',value);
  }
+ if(report.availability && report.kind==='literal' && report.total===0){
+  const labels={city:'Catalogue city',open:'Open restaurants',name_cuisine_restaurant:'Dish / cuisine / restaurant',diet:'Diet preference',allergens:'Catalogue allergen exclusions',spice:'Spice preference',budget:'Total budget',eta:'Delivery ETA'};
+  const a=report.availability, box=node(target,'div','','decision-result');
+  node(box,'b','Availability inspector');
+  node(box,'small','First empty stage: '+(labels[a.first_blocker]||'Unknown'));
+  const max=Math.max(1,a.stages.city||0), bars=node(box,'div','','decision-bars');
+  for(const [key,label] of Object.entries(labels)){
+   const row=node(bars,'div'), count=a.stages[key];
+   node(row,'small',label+': '+n(count));
+   const meter=node(row,'meter');meter.min=0;meter.max=max;meter.value=count||0;meter.setAttribute('aria-label',label+' cumulative dishes');
+  }
+  node(box,'small','Counts are cumulative, not independent causes. No constraints changed.');
+ }
  if(report.graph){for(const [label,key] of [['Graph nodes','nodes'],['Graph edges','edges'],['Visited','visited'],['Depth cap','max_depth']])tile(label,report.graph[key]);}
  if(report.kind==='pareto'){tile('Eligible before ranking',report.eligible_total);tile('Dominated',report.dominated_total);}
  for(const d of e.choices||[]){

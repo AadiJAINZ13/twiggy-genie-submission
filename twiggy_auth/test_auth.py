@@ -88,6 +88,18 @@ class AccountTests(unittest.IsolatedAsyncioTestCase):
             self.assertEqual((await self.client.get("/me/dishes?"+q,headers=a)).status_code,422)
         self.assertEqual((await self.client.get("/me/dishes?quantity=10",headers=a)).json()["total"],0)
 
+    async def test_availability_respects_saved_profile(self):
+        a = await self.account("alice")
+        before = (await self.client.get("/me",headers=a)).json()
+        result = await self.client.get("/me/dishes?quantity=10&max_total=999999",headers=a)
+        self.assertEqual(result.status_code,200,result.text)
+        rows=result.json()
+        self.assertEqual(rows["total"],0)
+        self.assertEqual(rows["availability"]["first_blocker"],"budget")
+        self.assertGreater(rows["availability"]["stages"]["spice"],0)
+        self.assertEqual(rows["availability"]["stages"]["budget"],0)
+        self.assertEqual((await self.client.get("/me",headers=a)).json(),before)
+
     async def test_bad_body(self):
         r = await self.client.post("/auth/register",json={"password":self.password,"username":"abc",
             "profile":{**self.profile,"allergens":["bogus"]}})

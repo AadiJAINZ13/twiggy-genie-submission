@@ -11,7 +11,7 @@ from twiggy_recommend.chat import parse as parse_recommend
 from twiggy_pareto.chat import parse as parse_pareto
 from twiggy_negotiate.consent import accepted_plan
 from twiggy_whatif.scenario import parse as parse_whatif, HELP as WHATIF_HELP
-from twiggy_explain.inspector import decision
+from twiggy_explain.inspector import decision, AVAILABILITY_STAGES
 
 
 class Genie:
@@ -642,9 +642,13 @@ class Genie:
         self.options=results["items"][:5]
         if not self.options:
             self.alternative_ready=bool(plan.q and not self.semantic_phrase and self.recommend_mode is None and not self.pareto_mode)
+            evidence = self.decision_report.get("availability")
+            detail = (" First empty filter stage: " + AVAILABILITY_STAGES[evidence["first_blocker"]]
+                      + ". See Decision for cumulative catalogue counts. No preferences changed."
+                      if evidence else "")
             if self.alternative_ready:
-                return "No matching dish under your current preferences. Type alternatives to broaden only the dish name, not your other constraints. Type negotiate to review possible budget or ETA changes."
-            return "No matching dish under your current preferences. Try a different dish, change the budget or ETA explicitly, or start a new search. Allergy and diet filters stay in effect during refinements." + (" Type negotiate to review possible changes." if not self.semantic_phrase and self.recommend_mode is None and not self.pareto_mode else "")
+                return "No matching dish under your current preferences." + detail + " Type alternatives to broaden only the dish name, not your other constraints. Type negotiate to review possible budget or ETA changes."
+            return "No matching dish under your current preferences." + detail + " Try a different dish, change the budget or ETA explicitly, or start a new search. Allergy and diet filters stay in effect during refinements." + (" Type negotiate to review possible changes." if not self.semantic_phrase and self.recommend_mode is None and not self.pareto_mode else "")
         rows=[f"{i}. {d['name']} at {d['restaurant_name']} | INR {d['subtotal_inr']} | "
               f"{d['eta_minutes']} min | tags: {', '.join(d['allergens']) or 'none listed'}"
               for i,d in enumerate(self.options,1)]
