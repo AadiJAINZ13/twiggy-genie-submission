@@ -80,6 +80,22 @@ const source=fs.readFileSync(path.join(__dirname,'ui.js'),'utf8');
  $('ocrClear').onclick();assert.equal($('ocrText').value,'');
 
  assert.equal($('chatMain').hidden,false);
+ // Guided demo is persistent, draft-only and cannot overwrite unsent text.
+ const demoCalls=calls.filter(x=>x.url==='/chat').length;
+ $('text').value='my unsent text';$('demoHinglish').onclick();
+ assert.equal($('text').value,'my unsent text');
+ assert.match($('demoStatus').textContent,/clear your current draft/);
+ $('text').value='';$('demoHinglish').onclick();
+ assert.match($('text').value,/mujhe do veg dosa.*bina peanut/);
+ assert.match($('demoStatus').textContent,/press Send manually/);
+ assert.equal(calls.filter(x=>x.url==='/chat').length,demoCalls);
+ $('text').value='';$('demoEmpty').onclick();assert.equal($('text').value,'mujhe dosa 1 rupaye tak');
+ $('text').value='';$('demoWhatIf').onclick();assert.equal($('text').value,'what if budget 300 | eta 30');
+ $('text').value='';$('demoReset').onclick();assert.equal($('text').value,'new search');
+ $('text').value='';$('demoRefine').onclick();assert.match($('text').value,/sirf idli/);
+ $('text').value='';$('demoDecision').onclick();assert.equal($('panelDecision').hidden,false);
+ assert.equal(calls.filter(x=>x.url==='/chat').length,demoCalls);
+ selectPanel('Cart');
  assert.equal($('panelCart').hidden,false);
  $('tabActivity').onclick();
  $('tabActivity').listeners.keydown({key:'ArrowRight',preventDefault(){}});

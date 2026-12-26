@@ -157,3 +157,11 @@ legend{margin-bottom:12px}.allergens{display:flex;flex-wrap:wrap;gap:7px;margin:
 .password-actions button{font-size:12px;min-height:34px;padding:6px 10px}
 #accountProgress{color:var(--muted);font-size:13px}
 #accountProgress:empty,#accountError:empty{display:none}
+
+.demo-card summary{cursor:pointer;font-weight:750;color:var(--ink)}
+.demo-card p{margin:10px 0;font-size:12px}
+.demo-actions{display:grid;gap:8px;margin:10px 0}
+.demo-step{display:grid;gap:5px;padding:10px;border:1px solid var(--line);border-radius:11px;background:var(--field)}
+.demo-step strong{font-size:13px}
+.demo-card button{font-size:12px;min-height:35px;white-space:normal;text-align:left}
+#demoStatus:not(:empty){display:block;margin:8px 0;color:var(--accent);font-weight:650}

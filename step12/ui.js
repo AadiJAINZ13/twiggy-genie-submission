@@ -344,6 +344,35 @@ $('basket').onclick=()=>{selectPanel('Cart');$('panelCart').scrollIntoView({beha
 fetch('/mode').then(r=>{if(!r.ok)throw Error('Unavailable');return r.json()}).then(m=>{$('mode').textContent=m.llm?'External LLM':'Local rules'}).catch(()=>{$('mode').textContent='Mode unavailable'});
 
 let accountBusy=false, registration=false, savedProfile=null;
+// Fixed, read-only draft examples. No send(), fetch(), or cart action here.
+const demoDrafts=Object.freeze({
+ demoReset:'new search',
+ demoHinglish:'mujhe do veg dosa chahiye 300 rupaye tak 30 minute ke andar bina peanut',
+ demoRefine:'sirf idli dikhao aur 20 minute mein aur bina dairy',
+ demoEmpty:'mujhe dosa 1 rupaye tak',
+ demoWhatIf:'what if budget 300 | eta 30'
+});
+function prepareDemoDraft(id){
+ if(!session||running||accountBusy||ocrBusy||$('chatMain').hidden||voice?.active()){
+  $('demoStatus').textContent='Finish the current action before preparing a draft.';return;
+ }
+ if(!Object.prototype.hasOwnProperty.call(demoDrafts,id))return;
+ const input=$('text'), draft=demoDrafts[id];
+ if(input.value.trim()&&input.value!==draft){
+  $('demoStatus').textContent='Finish or clear your current draft first.';input.focus();return;
+ }
+ voice?.reset();input.value=draft;
+ $('demoStatus').textContent='Draft ready. Review it and press Send manually.';
+ input.focus();
+ if(small())$('form').scrollIntoView({behavior:'auto',block:'nearest'});
+}
+for(const id of Object.keys(demoDrafts))$(id).onclick=()=>prepareDemoDraft(id);
+$('demoDecision').onclick=()=>{
+ if(!session||$('chatMain').hidden)return;
+ selectPanel('Decision',true);
+ if(small())$('panelDecision').scrollIntoView({behavior:'auto',block:'start'});
+};
+
 const initialIntro=historyBox.innerHTML;
 function setPasswordVisible(visible){
  $('password').type=visible?'text':'password';
