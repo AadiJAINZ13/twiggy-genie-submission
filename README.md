@@ -8,6 +8,19 @@ It combines a responsive interface with authenticated Model Context Protocol
 (MCP) tools and deterministic commerce services. No actual orders or payments
 are processed.
 
+
+## Application showcase
+
+### Desktop assistant
+![Desktop assistant](docs/screenshots/desktop.png)
+
+### Simulated checkout and session analytics
+![Session analytics](docs/screenshots/analytics.png)
+
+### Mobile dark mode
+<img src="docs/screenshots/mobile.png" width="320" alt="Mobile interface">
+
+
 ## What makes it different
 
 | Capability | Engineering approach |

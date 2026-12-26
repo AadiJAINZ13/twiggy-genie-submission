@@ -8,7 +8,7 @@
     "Dockerfile": "fe538b1e3c0df6c7375cd6eff55319a7680844af6c402c1c55c5024b2de79b88",
     "EVALUATION.md": "ede5b7912c49c5ec72ebea32bf002b1fb5c14c1f1fdba3847a5d4bb6fd36c685",
     "PROJECT_FEATURES.md": "66cfa67fbb2be2ab75dd7d2f19c5e58a091df2165cfeae5ff693baaae7533b03",
-    "README.md": "8659dc9f1ecba753c25669f77a65745e7e0c3700966707ac6c711a6b5662a15d",
+    "README.md": "6783fb875a3a0926471d06ee82a244201394c7273dc06dedb954fe97bdb16117",
     "START_HERE.md": "da8c82fc5d53ebdba2d1dad143df0c7b9368ff2d52c2ce59d23a8ec6299fb228",
     "SUBMISSION_CHECKLIST.md": "da6f4a227c4237192386b904a56686fd14f777ef883cea4755a2c1afd0259a37",
     "WALKTHROUGH.md": "1e536ec8f0d82db82d16d2c2307f9897f1d234f0c468a7b80c912dcfbdbd8d88",
@@ -277,6 +277,9 @@
     "twiggy_whatif/api.py": "f77bc8f4804995c8e2af4e92fa18da3463fb15bdff8a3a503b22711cad9dc556",
     "twiggy_whatif/check.py": "dc64ecf04e20efb81a33dc3408ca4553748682ac4ed34449cc8ef37de0ea7c33",
     "twiggy_whatif/scenario.py": "066a1ebe55aebd44cae1edaa2f188737355f3ab8c783a1859d2b1f2d83f4d57a",
-    "twiggy_whatif/test_whatif.py": "bb1bbdab55f856c8598b59be9b4e0dd99d63ffffa2c3972ebcfebf1ad221db28"
+    "twiggy_whatif/test_whatif.py": "bb1bbdab55f856c8598b59be9b4e0dd99d63ffffa2c3972ebcfebf1ad221db28",
+    "docs/screenshots/analytics.png": "0b98673828a1e359a0ce5cc9e57978b49e307a38e7e92c50583ea8fcc50bc1ef",
+    "docs/screenshots/desktop.png": "42df5ec5bb1071a362111760c7e2495701ddea596e583ac94e5780354094edf7",
+    "docs/screenshots/mobile.png": "a28ebd3d6e1ffb6c6aaf496a72144689acb554dd6058915f1b4e0e35accaf290"
   }
 }
