@@ -155,6 +155,16 @@ def markdown(report):
         f"Source-only ZIP SHA-256: `{report['source_zip_sha256']}`", "",
         "The source-only archive excludes the original catalogue. Obtain the authorized original separately.",
     ]
+    language = report.get("language_benchmark")
+    if language:
+        groups = language["groups"]
+        position = lines.index("## Sample non-pass categories")
+        lines[position:position] = [
+            "## Roman-Hindi benchmark (author-written)", "",
+            *[f"- {g.title()}: {m['exact']}/{m['cases']} exact." for g, m in groups.items()],
+            f"- Scripted language turns: {language['agent_turns_exact']}/{language['agent_turns']}; provider attempts: {language['provider_attempts']}; unexpected mutations: {language['unexpected_mutation_attempts']}.",
+            "- Coverage misses represent unsupported natural variants; this is not official judge accuracy.", "",
+        ]
     return "\n".join(lines) + "\n"
 
 
@@ -173,6 +183,12 @@ def finalize(root, browser=False):
         return json.loads((root / "evals" / name).read_text(encoding="utf-8"))
     extra = validate_extra(evidence, read("accuracy_audit.json"), read("benchmark_local.json"),
                            read("rank_benchmark_local.json"))
+    import asyncio
+    from twiggy_benchmark.language import run as language_run
+    language = asyncio.run(language_run())
+    if not language["gate_passed"]:
+        raise RuntimeError("Language benchmark gate failed")
+    extra["language_benchmark"] = language
     browser_result = "not run"
     if browser:
         print("Running actual Chromium smoke on isolated local simulated data...", flush=True)
