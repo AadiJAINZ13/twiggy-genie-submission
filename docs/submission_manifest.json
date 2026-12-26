@@ -280,6 +280,7 @@
     "twiggy_whatif/test_whatif.py": "bb1bbdab55f856c8598b59be9b4e0dd99d63ffffa2c3972ebcfebf1ad221db28",
     "docs/screenshots/analytics.png": "0b98673828a1e359a0ce5cc9e57978b49e307a38e7e92c50583ea8fcc50bc1ef",
     "docs/screenshots/desktop.png": "42df5ec5bb1071a362111760c7e2495701ddea596e583ac94e5780354094edf7",
-    "docs/screenshots/mobile.png": "a28ebd3d6e1ffb6c6aaf496a72144689acb554dd6058915f1b4e0e35accaf290"
+    "docs/screenshots/mobile.png": "a28ebd3d6e1ffb6c6aaf496a72144689acb554dd6058915f1b4e0e35accaf290",
+    ".gitattributes": "705fd4d6451a31d36b3df7de96f83f30ac976c9b4a6d1e51671d8e2f33e2d0da"
   }
 }
