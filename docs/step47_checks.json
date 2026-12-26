@@ -1,0 +1,33 @@
+{
+  "scope": "Current Python 3.12 workspace; pure ranking and mocked chat; zero provider calls",
+  "pareto_tests_passed": 10,
+  "graph_tests_passed": 10,
+  "planner_benchmark": "24/24",
+  "benchmark_and_model_router_tests_passed": 13,
+  "python_compilation": "passed",
+  "js_mock_checks": "passed",
+  "raw_catalogue_oracle": {
+    "city": "Bengaluru",
+    "diet": "veg",
+    "exclude": [
+      "peanut",
+      "dairy"
+    ],
+    "max_total": 275,
+    "max_eta": 30,
+    "quantity": 1,
+    "eligible": 12,
+    "frontier": 3,
+    "dominated": 9,
+    "algorithm_ms": 0.223,
+    "note": "Independent source filtering and oracle, not a live MCP measurement"
+  },
+  "not_run": [
+    "Step 47 real HTTP/MCP",
+    "Step 47 full backend regression",
+    "Step 47 Windows",
+    "Docker",
+    "live LLM"
+  ],
+  "reason": "SQLAlchemy and Argon2 unavailable in build environment; Windows Step 46 graph checks passed per user screenshot, full Step 46 regression in progress."
+}

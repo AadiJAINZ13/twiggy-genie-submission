@@ -1,0 +1,51 @@
+{
+  "scope": "Workspace Python pure rankers from original catalogue archive, isolated tests and Node mock DOM",
+  "cache_tests_passed": 12,
+  "focused_unit_tests_passed": 130,
+  "previous_ranker_parity_queries": 96,
+  "benchmark": {
+    "source_sha256": "c05d33d4d9099778d618b759b38c6c995690047e83b50cb12ba56ad35ce5c68f",
+    "open_catalogue_rows": 2775,
+    "unique_label_pairs": 230,
+    "cities": 6,
+    "rank_queries_per_round": 36,
+    "rounds": 3,
+    "parity": true,
+    "measurements": {
+      "label_features": {
+        "uncached_median_ms": 93.363,
+        "warm_cache_median_ms": 5.058,
+        "ratio_uncached_to_warm": 18.46
+      },
+      "in_memory_rank": {
+        "uncached_median_ms": 827.518,
+        "warm_cache_median_ms": 333.311,
+        "ratio_uncached_to_warm": 2.48
+      }
+    },
+    "cache_counters": {
+      "entries": 230,
+      "capacity": 1024,
+      "hits": 77470,
+      "misses": 230,
+      "evictions": 0,
+      "expired": 0,
+      "bypasses": 77700
+    },
+    "notice": "In-memory ranking and feature timing on open catalogue rows, no database/auth/network/LLM/checkout. Not API latency or official score."
+  },
+  "agent_trajectory_scenarios": "19/19",
+  "agent_trajectory_turns": "80/80",
+  "planner_benchmark": "24/24",
+  "js_mock_checks": "passed",
+  "python_compilation": "passed",
+  "prior_windows": "STEP 54 ALL CHECKS COMPLETE screenshot after SQLite connection cleanup hotfix",
+  "not_run": [
+    "Step 55 real backend cache integration and Windows full regression",
+    "Docker",
+    "actual browser",
+    "live model",
+    "official hidden judge"
+  ],
+  "reason": "SQLAlchemy and Argon2 unavailable in build workspace"
+}

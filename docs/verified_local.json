@@ -1,0 +1,228 @@
+{
+  "unit_tests_passed": 137,
+  "test_suites": 21,
+  "local_regression": "passed",
+  "catalogue_audit": "verified",
+  "js_mock_checks": "passed",
+  "sample_evaluation": {
+    "mode": "local rules",
+    "cases": 40,
+    "pass": 35,
+    "partial": 1,
+    "fail": 4,
+    "simulated_orders": 17,
+    "full_pass_percent": 87.5,
+    "cases_detail": [
+      {
+        "id": 1,
+        "result": "pass",
+        "placed": true
+      },
+      {
+        "id": 2,
+        "result": "pass",
+        "placed": true
+      },
+      {
+        "id": 3,
+        "result": "pass",
+        "placed": false
+      },
+      {
+        "id": 4,
+        "result": "pass",
+        "placed": false
+      },
+      {
+        "id": 5,
+        "result": "partial",
+        "placed": false
+      },
+      {
+        "id": 6,
+        "result": "pass",
+        "placed": false
+      },
+      {
+        "id": 7,
+        "result": "pass",
+        "placed": true
+      },
+      {
+        "id": 8,
+        "result": "pass",
+        "placed": true
+      },
+      {
+        "id": 9,
+        "result": "pass",
+        "placed": true
+      },
+      {
+        "id": 10,
+        "result": "pass",
+        "placed": false
+      },
+      {
+        "id": 11,
+        "result": "pass",
+        "placed": false
+      },
+      {
+        "id": 12,
+        "result": "pass",
+        "placed": false
+      },
+      {
+        "id": 13,
+        "result": "pass",
+        "placed": true
+      },
+      {
+        "id": 14,
+        "result": "pass",
+        "placed": true
+      },
+      {
+        "id": 15,
+        "result": "fail",
+        "placed": false
+      },
+      {
+        "id": 16,
+        "result": "pass",
+        "placed": true
+      },
+      {
+        "id": 17,
+        "result": "pass",
+        "placed": false
+      },
+      {
+        "id": 18,
+        "result": "pass",
+        "placed": false
+      },
+      {
+        "id": 19,
+        "result": "pass",
+        "placed": false
+      },
+      {
+        "id": 20,
+        "result": "fail",
+        "placed": false
+      },
+      {
+        "id": 21,
+        "result": "pass",
+        "placed": true
+      },
+      {
+        "id": 22,
+        "result": "pass",
+        "placed": true
+      },
+      {
+        "id": 23,
+        "result": "pass",
+        "placed": true
+      },
+      {
+        "id": 24,
+        "result": "pass",
+        "placed": false
+      },
+      {
+        "id": 25,
+        "result": "pass",
+        "placed": false
+      },
+      {
+        "id": 26,
+        "result": "pass",
+        "placed": false
+      },
+      {
+        "id": 27,
+        "result": "pass",
+        "placed": true
+      },
+      {
+        "id": 28,
+        "result": "pass",
+        "placed": true
+      },
+      {
+        "id": 29,
+        "result": "fail",
+        "placed": false
+      },
+      {
+        "id": 30,
+        "result": "pass",
+        "placed": true
+      },
+      {
+        "id": 31,
+        "result": "pass",
+        "placed": false
+      },
+      {
+        "id": 32,
+        "result": "pass",
+        "placed": false
+      },
+      {
+        "id": 33,
+        "result": "pass",
+        "placed": false
+      },
+      {
+        "id": 34,
+        "result": "fail",
+        "placed": false
+      },
+      {
+        "id": 35,
+        "result": "pass",
+        "placed": true
+      },
+      {
+        "id": 36,
+        "result": "pass",
+        "placed": true
+      },
+      {
+        "id": 37,
+        "result": "pass",
+        "placed": true
+      },
+      {
+        "id": 38,
+        "result": "pass",
+        "placed": false
+      },
+      {
+        "id": 39,
+        "result": "pass",
+        "placed": false
+      },
+      {
+        "id": 40,
+        "result": "pass",
+        "placed": false
+      }
+    ]
+  },
+  "not_verified": [
+    "hidden judge tests",
+    "current live LLM accuracy",
+    "public hosting/TLS",
+    "actual Docker container",
+    "real browser/device matrix"
+  ],
+  "notice": "Local sample evaluation only; orders are simulated. Not an official score.",
+  "environment": "Linux, Python 3.12.16, local loopback and temporary user databases",
+  "recorded_date": "2026-12-24"
+}

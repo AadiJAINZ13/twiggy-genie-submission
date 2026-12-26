@@ -1,0 +1,21 @@
+{
+  "scope": "Step 52 Python 3.12 workspace, Tesseract 5.5.0, Node mock DOM",
+  "ocr_tests_passed": 13,
+  "real_ocr_fixture": "Masala Dosa 120; Paneer Tikka 180; Veg Thali 150",
+  "ui_contract_tests_passed": 4,
+  "prior_focused_unit_tests_passed": 69,
+  "planner_benchmark": "24/24",
+  "js_mock_checks": "passed",
+  "python_compilation": "passed",
+  "prior_windows": "Step 51 SUBMISSION_CHECK_OK visible; feedback and full runtime markers not supplied",
+  "not_run": [
+    "Step 52 authenticated live backend regression",
+    "Step 52 Windows",
+    "actual browser",
+    "Docker",
+    "live LLM",
+    "hidden judge tests"
+  ],
+  "reason": "SQLAlchemy and Argon2 unavailable in build workspace; no official judge rubric verified.",
+  "notice": "One synthetic English menu only; not food-photo recognition or an OCR accuracy benchmark."
+}

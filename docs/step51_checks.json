@@ -1,0 +1,20 @@
+{
+  "scope": "Step 51 Python 3.12 workspace and Node mock DOM; no browser/provider",
+  "feedback_tests_passed": 10,
+  "inspector_and_ui_contract_tests_passed": 10,
+  "graph_pareto_negotiation_whatif_tests_passed": 40,
+  "planner_benchmark": "24/24",
+  "benchmark_and_model_router_tests_passed": 13,
+  "python_compilation": "passed",
+  "js_mock_checks": "passed",
+  "prior_windows": "Step 49 ALL CHECKS COMPLETE; Step 50 full marker not supplied",
+  "not_run": [
+    "Step 51 real MCP feedback and storage check",
+    "Step 51 full backend regression",
+    "Step 51 Windows",
+    "actual browser",
+    "Docker",
+    "live LLM"
+  ],
+  "reason": "SQLAlchemy and Argon2 unavailable in build workspace."
+}

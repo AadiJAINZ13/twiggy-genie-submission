@@ -1,0 +1,20 @@
+{
+  "step": 59,
+  "step56_windows_screenshot": "STEP 56 ALL CHECKS COMPLETE",
+  "step57_step58_windows_results": "not supplied",
+  "new_deploy_tests_passed": 16,
+  "focused_tests_passed": 197,
+  "previous_focused_suite": 172,
+  "existing_new_deployment_security_tests": 25,
+  "scripted_agent_scenarios_passed": 19,
+  "scripted_agent_turns_passed": 80,
+  "unexpected_mutation_attempts": 0,
+  "local_planner_cases_passed": 24,
+  "javascript_checks": "passed",
+  "python_compilation": "passed",
+  "authenticated_integration": "pending: build runtime lacks SQLAlchemy and argon2",
+  "windows_full_regression": "pending",
+  "docker": "not run",
+  "public_tls": "not verified",
+  "live_provider": "not called"
+}

@@ -1,0 +1,84 @@
+{
+  "scope": "Step 49 Python 3.12 workspace; pure scenarios and mocked chat tests, no provider calls",
+  "whatif_tests_passed": 10,
+  "negotiation_tests_passed": 10,
+  "pareto_tests_passed": 10,
+  "graph_tests_passed": 10,
+  "planner_benchmark": "24/24",
+  "benchmark_and_model_router_tests_passed": 13,
+  "python_compilation": "passed",
+  "js_mock_checks": "passed",
+  "raw_catalogue_oracle": {
+    "city": "Bengaluru",
+    "diet": "veg",
+    "exclude": [
+      "peanut",
+      "dairy"
+    ],
+    "saved_budget": 275,
+    "request": {
+      "max_total": 200,
+      "max_eta": 30,
+      "quantity": 1
+    },
+    "result": {
+      "baseline": {
+        "count": 3,
+        "min_subtotal_inr": 92,
+        "min_eta_minutes": 22,
+        "max_rating": 4.7
+      },
+      "comparisons": [
+        {
+          "field": "max_total",
+          "requested": 500,
+          "effective": 275,
+          "baseline_effective": 200,
+          "metrics": {
+            "count": 12,
+            "min_subtotal_inr": 92,
+            "min_eta_minutes": 20,
+            "max_rating": 4.8
+          },
+          "count_delta": 9
+        },
+        {
+          "field": "max_eta",
+          "requested": 40,
+          "effective": 40,
+          "baseline_effective": 30,
+          "metrics": {
+            "count": 7,
+            "min_subtotal_inr": 92,
+            "min_eta_minutes": 22,
+            "max_rating": 4.7
+          },
+          "count_delta": 4
+        },
+        {
+          "field": "quantity",
+          "requested": 2,
+          "effective": 2,
+          "baseline_effective": 1,
+          "metrics": {
+            "count": 3,
+            "min_subtotal_inr": 184,
+            "min_eta_minutes": 22,
+            "max_rating": 4.7
+          },
+          "count_delta": 0
+        }
+      ]
+    },
+    "note": "Raw catalogue independently filtered; not live MCP."
+  },
+  "prior_windows": "Step 48 NEGOTIATION_CHECK_OK shown; full regression not yet confirmed.",
+  "not_run": [
+    "Step 49 real HTTP/MCP",
+    "Step 49 full backend regression",
+    "Step 49 Windows",
+    "Docker",
+    "live LLM"
+  ],
+  "reason": "SQLAlchemy and Argon2 unavailable in build workspace."
+}

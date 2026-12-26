@@ -1,0 +1,27 @@
+services:
+  genie:
+    build: .
+    ports:
+      - "127.0.0.1:8010:8010"
+    environment:
+      PORT: "8010"
+      GENIE_USE_LLM: "${GENIE_USE_LLM:-0}"
+      GENIE_CHAT_URL: "${GENIE_CHAT_URL:-https://api.groq.com/openai/v1/chat/completions}"
+      GENIE_MODEL: "${GENIE_MODEL:-openai/gpt-oss-120b}"
+      GENIE_API_KEY: "${GENIE_API_KEY:-}"
+      TWIGGY_PUBLIC_ORIGIN: "${TWIGGY_PUBLIC_ORIGIN:-}"
+      TWIGGY_MODEL_BACKUPS: "${TWIGGY_MODEL_BACKUPS:-}"
+      TWIGGY_MAX_ACTIVE_CHATS: "${TWIGGY_MAX_ACTIVE_CHATS:-8}"
+    volumes:
+      - genie_state:/state
+    read_only: true
+    tmpfs:
+      - /tmp
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
+    restart: unless-stopped
+    stop_grace_period: 60s
+volumes:
+  genie_state:

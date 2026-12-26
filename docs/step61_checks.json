@@ -1,0 +1,23 @@
+{
+  "step": 61,
+  "baseline_step60_windows": "FINAL_RELEASE_GATE_OK and STEP 60 ALL CHECKS COMPLETE observed",
+  "baseline_sample": {
+    "pass": 35,
+    "partial": 1,
+    "fail": 4,
+    "cases": 40,
+    "simulated_orders": 17
+  },
+  "focused_tests_passed": 209,
+  "new_python_tests": 2,
+  "expanded_mock_ui": "passed",
+  "voice_mock": "passed",
+  "local_planner_exact": 24,
+  "scripted_agent_scenarios": 19,
+  "scripted_agent_turns": 80,
+  "ranking_mixed_jobs": 48,
+  "step61_full_backend": "pending (missing SQLAlchemy and Argon2)",
+  "actual_browser": "attempted launch; Chromium binary missing; not verified",
+  "public_deployment": "not verified",
+  "official_score": "not verified"
+}

@@ -1,0 +1,28 @@
+{
+  "scope": "Step 50 Python 3.12 workspace and Node mock DOM; no provider/browser",
+  "inspector_tests_passed": 6,
+  "ui_contract_tests_passed": 4,
+  "whatif_negotiation_pareto_graph_tests_passed": 40,
+  "planner_benchmark": "24/24",
+  "benchmark_and_model_router_tests_passed": 13,
+  "python_compilation": "passed",
+  "js_mock_checks": "passed",
+  "prior_windows": "User screenshot: Step 49 ALL CHECKS COMPLETE",
+  "fixes": [
+    "Graph result missing match_terms no longer crashes account UI",
+    "Pareto result does not offer literal-search save",
+    "Decision payload clears at turn/session/profile boundaries"
+  ],
+  "not_run": [
+    "Step 50 real HTTP/MCP/NDJSON inspector check",
+    "Step 50 full backend regression",
+    "Windows Step 50",
+    "actual browser/device matrix",
+    "Docker",
+    "live LLM"
+  ],
+  "reason": "SQLAlchemy and Argon2 unavailable in build workspace; no browser demo requested.",
+  "blocked_checks": [
+    "existing twiggy_explain.test_evidence import blocked by missing SQLAlchemy; included in full Windows regression"
+  ]
+}

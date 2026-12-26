@@ -1,0 +1,5 @@
+# Step 40 — Premium account UI
+A self-hosted responsive stylesheet, light/dark theme (only theme choice retained in browser localStorage), keyboard-accessible Cart/Activity/Analytics tabs, revised dish cards with catalogue rating/diet/ETA, a new-search button, improved registration cancellation, nested prompt-button click handling, and stale result-action removal. Existing MCP calls, explicit checkout confirmation and server authority are unchanged. No external fonts, pictures, scripts or new runtime dependencies; catalogue has no verified dish imagery.
+
+Normal tests: python -m unittest step12.test_ui_contract -v; python -m step11.check; node step12/check_ui.cjs (if Node is installed).
+Optional real browser developer smoke: python -m step12.check_browser, requires Playwright and Chromium. It uses disposable local accounts and local rules. Set TWIGGY_CHROMIUM to an available browser executable if necessary. Browser screenshot validation requires a working Chromium installation. No browser installation is needed to use the app itself.

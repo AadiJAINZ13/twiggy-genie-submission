@@ -1,0 +1,125 @@
+{
+  "scope": "Step 46 current workspace; Python 3.12.16; pure graph and mocked chat tests, no provider calls",
+  "graph_unit_and_mock_tests_passed": 10,
+  "existing_planner_benchmark": "24/24",
+  "existing_benchmark_and_router_tests_passed": 13,
+  "python_compilation": "passed",
+  "js_mock_checks": "passed",
+  "original_dataset_sha256": "c05d33d4d9099778d618b759b38c6c995690047e83b50cb12ba56ad35ce5c68f",
+  "sample_comparison": {
+    "scope": "raw source independently filtered Bengaluru open veg, exclude peanut tag, <= INR 275, quantity one; no ETA constraint; not HTTP or judge accuracy; single timings illustrative",
+    "eligible_rows": 171,
+    "results": [
+      {
+        "query": "nashta",
+        "graph_count": 15,
+        "semantic_count": 15,
+        "graph_ms": 10.857,
+        "semantic_ms": 2.016,
+        "graph_top_ids": [
+          "D2118",
+          "D2114",
+          "D2101",
+          "D2410",
+          "D1818"
+        ],
+        "semantic_top_ids": [
+          "D1803",
+          "D1818",
+          "D2410",
+          "D1225",
+          "D2417"
+        ]
+      },
+      {
+        "query": "rice",
+        "graph_count": 12,
+        "semantic_count": 12,
+        "graph_ms": 7.699,
+        "semantic_ms": 1.929,
+        "graph_top_ids": [
+          "D0606",
+          "D1669",
+          "D0453",
+          "D1073",
+          "D0459"
+        ],
+        "semantic_top_ids": [
+          "D0606",
+          "D1806",
+          "D1056",
+          "D1201",
+          "D0613"
+        ]
+      },
+      {
+        "query": "dessert",
+        "graph_count": 78,
+        "semantic_count": 78,
+        "graph_ms": 8.242,
+        "semantic_ms": 2.581,
+        "graph_top_ids": [
+          "D0769",
+          "D2556",
+          "D0169",
+          "D0751",
+          "D1958"
+        ],
+        "semantic_top_ids": [
+          "D1955",
+          "D1951",
+          "D2555",
+          "D0152",
+          "D0151"
+        ]
+      },
+      {
+        "query": "south indian",
+        "graph_count": 10,
+        "semantic_count": 10,
+        "graph_ms": 10.84,
+        "semantic_ms": 5.028,
+        "graph_top_ids": [
+          "D2118",
+          "D2114",
+          "D2101",
+          "D2109",
+          "D2107"
+        ],
+        "semantic_top_ids": [
+          "D2107",
+          "D2101",
+          "D2108",
+          "D0009",
+          "D2117"
+        ]
+      },
+      {
+        "query": "pizza",
+        "graph_count": 0,
+        "semantic_count": 0,
+        "graph_ms": 9.552,
+        "semantic_ms": 2.985,
+        "graph_top_ids": [],
+        "semantic_top_ids": []
+      },
+      {
+        "query": "unknownxyz",
+        "graph_count": 0,
+        "semantic_count": 0,
+        "graph_ms": 7.93,
+        "semantic_ms": 1.91,
+        "graph_top_ids": [],
+        "semantic_top_ids": []
+      }
+    ]
+  },
+  "not_run": [
+    "real graph HTTP/MCP check",
+    "full check_all.py on Step 46",
+    "Windows Step 46",
+    "Docker",
+    "live LLM"
+  ],
+  "reason": "Current workspace lacks SQLAlchemy and Argon2; pinned dependency install unavailable. Step 45 Windows final marker supplied by user; not Step 46 evidence."
+}

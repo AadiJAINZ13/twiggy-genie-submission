@@ -1,0 +1,93 @@
+{
+  "step": 58,
+  "step56_windows_screenshot": "STEP 56 ALL CHECKS COMPLETE",
+  "step57_windows_regression": "not supplied",
+  "new_scale_tests_passed": 12,
+  "focused_tests_passed": 181,
+  "previous_plus_scale_suite": 172,
+  "additional_existing_security_and_deploy_tests": 9,
+  "scripted_agent_scenarios_passed": 19,
+  "scripted_agent_turns_passed": 80,
+  "unexpected_mutation_attempts": 0,
+  "local_planner_cases_passed": 24,
+  "javascript_checks": "passed",
+  "python_compilation": "passed",
+  "benchmark": {
+    "source_sha256": "c05d33d4d9099778d618b759b38c6c995690047e83b50cb12ba56ad35ce5c68f",
+    "rounds": 5,
+    "parity": true,
+    "comparisons": {
+      "frontier_all_nondominated_100": {
+        "baseline": {
+          "median_ms": 0.856,
+          "p95_ms": 0.873
+        },
+        "optimized": {
+          "median_ms": 0.115,
+          "p95_ms": 0.124
+        },
+        "median_ratio": 7.46
+      },
+      "frontier_all_nondominated_500": {
+        "baseline": {
+          "median_ms": 26.63,
+          "p95_ms": 30.441
+        },
+        "optimized": {
+          "median_ms": 0.843,
+          "p95_ms": 2.482
+        },
+        "median_ratio": 31.6
+      },
+      "frontier_all_nondominated_1000": {
+        "baseline": {
+          "median_ms": 104.696,
+          "p95_ms": 115.904
+        },
+        "optimized": {
+          "median_ms": 2.552,
+          "p95_ms": 3.857
+        },
+        "median_ratio": 41.02
+      },
+      "frontier_catalogue_1000": {
+        "baseline": {
+          "median_ms": 3.146,
+          "p95_ms": 5.165
+        },
+        "optimized": {
+          "median_ms": 0.732,
+          "p95_ms": 0.749
+        },
+        "median_ratio": 4.3
+      },
+      "graph_catalogue_18_queries": {
+        "baseline": {
+          "median_ms": 281.006,
+          "p95_ms": 302.678
+        },
+        "optimized": {
+          "median_ms": 138.17,
+          "p95_ms": 215.082
+        },
+        "median_ratio": 2.03
+      }
+    },
+    "bounded_mixed_workload": {
+      "workers": 4,
+      "completed": 48,
+      "parity": true,
+      "wall_seconds": 0.774,
+      "jobs_per_second": 62.01,
+      "per_job": {
+        "median_ms": 83.794,
+        "p95_ms": 104.262
+      }
+    },
+    "notice": "Local in-process ranking only; not HTTP throughput or a live load test. Timings are machine-specific. Synthetic travel component is ten minutes."
+  },
+  "authenticated_integration": "pending: build runtime lacks SQLAlchemy and argon2",
+  "windows_full_regression": "pending",
+  "live_provider": "not called",
+  "official_judge_score": "not measured"
+}

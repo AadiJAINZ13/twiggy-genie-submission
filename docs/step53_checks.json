@@ -1,0 +1,65 @@
+{
+  "scope": "Step 53 scripted in-process MCP, actual local Genie agent, Python and Node mock DOM",
+  "trajectory": {
+    "categories": {
+      "consent": {
+        "passed": 6,
+        "scenarios": 6,
+        "turns": 34,
+        "turns_passed": 34
+      },
+      "counterfactual": {
+        "passed": 4,
+        "scenarios": 4,
+        "turns": 14,
+        "turns_passed": 14
+      },
+      "failure": {
+        "passed": 2,
+        "scenarios": 2,
+        "turns": 8,
+        "turns_passed": 8
+      },
+      "guardrail": {
+        "passed": 3,
+        "scenarios": 3,
+        "turns": 9,
+        "turns_passed": 9
+      },
+      "memory": {
+        "passed": 2,
+        "scenarios": 2,
+        "turns": 9,
+        "turns_passed": 9
+      },
+      "refinement": {
+        "passed": 2,
+        "scenarios": 2,
+        "turns": 6,
+        "turns_passed": 6
+      }
+    },
+    "failures": {},
+    "provider_path_attempts": 0,
+    "scenarios": 19,
+    "scenarios_passed": 19,
+    "turns": 80,
+    "turns_passed": 80,
+    "unexpected_mutation_attempts": 0
+  },
+  "evaluator_tests_passed": 9,
+  "prior_focused_tests_passed": 86,
+  "submission_unit_tests_passed": 3,
+  "planner_benchmark": "24/24",
+  "js_mock_checks": "passed",
+  "python_compilation": "passed",
+  "prior_windows": "Step 52 FINAL_CHECKS_COMPLETE shown in user screenshot; optional native OCR installation on Windows not confirmed",
+  "not_run": [
+    "Step 53 full Windows/backend regression",
+    "Docker",
+    "actual browser/device matrix",
+    "live model",
+    "official hidden judge"
+  ],
+  "notice": "Scripted MCP responses and authored trajectories, not official accuracy. SQLAlchemy and Argon2 unavailable in build workspace."
+}

@@ -1,0 +1,17 @@
+{
+  "step": 60,
+  "step59_windows": "observed STEP 59 ALL CHECKS COMPLETE in user screenshot",
+  "focused_tests_passed": 207,
+  "new_release_tests_passed": 10,
+  "scripted_agent_scenarios_passed": 19,
+  "scripted_agent_turns_passed": 80,
+  "local_planner_exact": 24,
+  "local_planner_cases": 24,
+  "ranking_mixed_jobs": 48,
+  "javascript_mock_checks": "passed",
+  "python_compilation": "passed",
+  "full_step60_backend_regression": "pending: build environment lacks SQLAlchemy/argon2; run on Windows",
+  "docker": "not run",
+  "public_https": "not verified",
+  "official_score": "not verified"
+}

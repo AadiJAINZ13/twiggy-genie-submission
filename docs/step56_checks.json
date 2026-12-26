@@ -1,0 +1,15 @@
+{
+  "step": 56,
+  "step55_windows_screenshot": "STEP 55 ALL CHECKS COMPLETE",
+  "new_focused_tests_passed": 12,
+  "total_focused_tests_passed": 142,
+  "agent_scenarios_passed": 19,
+  "agent_turns_passed": 80,
+  "local_planner_cases_passed": 24,
+  "js_checks": "passed",
+  "compileall": "passed",
+  "authenticated_integration": "pending: missing argon2/SQLAlchemy in build runtime",
+  "windows_full_regression": "pending",
+  "live_provider": "not called",
+  "official_judge_score": "not measured"
+}
