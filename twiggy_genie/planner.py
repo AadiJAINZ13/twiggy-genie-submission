@@ -62,9 +62,15 @@ def provider_code(response):
 
 
 def explicit_quantity(text):
-    numbers={"one":1,"two":2,"three":3}
-    terms=re.findall(r"\b(?:order|get me)\s+(one|two|three|[0-9]+)\s+|\bfor (one|two|three|[0-9]+)\b",text)
-    values={numbers[v] if v in numbers else int(v) for pair in terms for v in pair if v}
+    numbers={n:i for i,n in enumerate("one two three four five six seven eight nine ten".split(),1)}
+    num=r"(?:[0-9]+|"+"|".join(numbers)+r")"
+    values=set()
+    for pattern in (rf"\b(?:order|get me|can i get|could i get|i want|i need|i would like|bring me|find|show me|for|quantity|qty)\s+({num})\b(?!\s*(?:min|hours?|rupees?|rs\b))",
+                    rf"^(?:please )?({num})\s+(?:veg |jain |spicy )?[a-z]+(?![a-z])",
+                    rf"\b({num})\s+(?:plates?|servings?|portions?)\b"):
+        for v in re.findall(pattern,text):
+            if re.match(r"^\d+\s+(?:min|rupees|rs\b)",text): continue
+            values.add(numbers[v] if v in numbers else int(v))
     if len(values)>1:
         raise Blocked("Conflicting quantities. Specify one quantity before searching.")
     return next(iter(values)) if values else None
@@ -284,8 +290,12 @@ async def plan_search(text,use_model=False,route_report=None):
             raise Blocked("Please state an explicit budget such as under 300.")
         if re.search(r"\b(not spicy|non spicy|non-spicy|less spicy|mild)\b",raw):
             raise Blocked("Mild spice limits need clarification. No search submitted.")
+        from .grounding import refine_literal
+        question=refine_literal(raw,rules)
+        if question:
+            raise Blocked(question)
         if not use_model:
-            return rules
+            return Plan.model_validate(rules.model_dump())
         if route_report is None:
             plan = await model_plan(text)
         else:
@@ -319,8 +329,8 @@ async def plan_search(text,use_model=False,route_report=None):
                 setattr(plan,field,min(caps))
         if rules.diet in ("veg","jain"):
             plan.diet = "jain" if "jain" in (rules.diet,plan.diet) else "veg"
-        elif rules.diet=="nonveg":
-            plan.diet="nonveg"
+        elif rules.diet in ("egg","nonveg"):
+            plan.diet=rules.diet
         if explicit_quantity(raw) is not None:
             plan.quantity=rules.quantity
         return Plan.model_validate(plan.model_dump())

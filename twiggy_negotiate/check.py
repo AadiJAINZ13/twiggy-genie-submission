@@ -28,6 +28,24 @@ async def exercise(url):
     mincost=min(c for c,t in rows)
     mineta=min(t for c,t in rows)
     async with connect(url+"/mcp",account("Bengaluru",275)) as a,connect(url+"/mcp",account("Pune",1)) as b:
+        paired=Genie(a,**point)
+        await paired.turn("veg up to 1 within 1 minute no peanut")
+        original=paired.filters.copy()
+        answer=await paired.turn("negotiate")
+        assert "accept both" in answer and paired.filters==original,answer
+        choices=paired.pair_offer[1]
+        for c,t in choices:
+            assert (c,t) in rows and not any(x<=c and y<=t and (x,y)!=(c,t) for x,y in rows)
+        cmd="accept both %d %d"%choices[0]
+        await paired.turn("cart")
+        assert "No current" in await paired.turn(cmd)
+        await paired.turn("negotiate")
+        assert "No current" in await paired.turn("accept both 999999 999")
+        await paired.turn("negotiate")
+        await paired.turn(cmd)
+        assert paired.options and paired.filters=={**original,"max_total":choices[0][0],"max_eta":choices[0][1]}
+        assert not (await tool(a,"get_cart"))["items"]
+        print("JOINT_CONSENT_MCP_OK")
         result=await tool(a,"negotiation_options",diet="veg",max_total=1,**point)
         assert result["baseline_count"]==0
         assert result["proposals"]==[dict(field="max_total",current=1,proposed=mincost,matches_at_minimum=sum(c==mincost for c,t in rows),unit="INR")]
@@ -55,7 +73,7 @@ async def exercise(url):
         await g.turn("add 1");await g.turn("preview")
         assert g.quote and not g.order_id
         await g.turn("confirm");assert g.order_id
-        print("PASS: exact independent budget/ETA counterfactuals, profile cap, no combined relaxation, stale approval and explicit checkout")
+        print("PASS: exact independent budget/ETA counterfactuals, profile cap, no silent relaxation, stale approval and explicit checkout")
 
 if __name__=="__main__":
     with patch.object(check,"run_checks",exercise):

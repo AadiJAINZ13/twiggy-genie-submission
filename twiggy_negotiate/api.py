@@ -6,7 +6,7 @@ from twiggy_auth.app import app,User
 from twiggy_catalog.models import Dish,Restaurant
 from twiggy_mcp.policy import menu_params
 from twiggy_search.api import Database,Filters,Allergen,matches
-from .rank import proposals
+from .rank import proposals, joint_frontier
 
 router=APIRouter(tags=["Preference negotiation"])
 
@@ -30,8 +30,13 @@ def negotiate(body:NegotiationRequest,user:User,db:Database):
             budget_rows=candidates({k:v for k,v in original.items() if k!="max_total"})
         if body.max_eta is not None:
             eta_rows=candidates({k:v for k,v in original.items() if k!="max_eta"})
-    return dict(baseline_count=len(baseline),
+    joint=[]
+    if (not baseline and not budget_rows and not eta_rows and body.max_total is not None
+            and body.max_eta is not None and (profile.budget is None or body.max_total<profile.budget)):
+        both=candidates({k:v for k,v in original.items() if k not in ("max_total","max_eta")})
+        joint=joint_frontier(both,body.max_total,body.max_eta,profile.budget)
+    return dict(baseline_count=len(baseline),joint=joint,
                 proposals=proposals(len(baseline),body.max_total,body.max_eta,profile.budget,budget_rows,eta_rows),
-                mode="read-only single constraint negotiation",
-                notice="Hypothetical single-request changes only; profile, diet, tags, dish/cuisine and quantity unchanged. ETA simulated. No order or profile change.")
+                mode="read-only cap negotiation",
+                notice="Hypothetical request caps only; profile, diet, tags, dish/cuisine and quantity unchanged. ETA simulated. No order or profile change.")
 app.include_router(router)

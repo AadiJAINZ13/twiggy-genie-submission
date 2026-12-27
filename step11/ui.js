@@ -185,7 +185,14 @@ function inspectDecision(e){
    node(box,'small',n(p.matches_at_minimum)+' matches at proposed limit · approval required');
    if((p.field==='max_total'||p.field==='max_eta')&&Number.isSafeInteger(p.proposed))action(box,'Accept '+(p.field==='max_total'?'budget ₹':'ETA ')+p.proposed+(p.field==='max_eta'?' min':''),'accept '+(p.field==='max_total'?'budget ':'eta ')+p.proposed);
   }
-  if(!report.proposals.length)node(target,'small','No feasible single adjustment.');
+  for(const p of report.joint||[]){
+   if(!Number.isSafeInteger(p.max_total)||!Number.isSafeInteger(p.max_eta))continue;
+   const box=node(target,'div','','decision-result');
+   node(box,'b','Add ₹'+p.extra_inr+' and '+p.extra_minutes+' min');
+   node(box,'small','Both limits must change. Diet, tags and profile limits stay fixed.');
+   action(box,'Search up to ₹'+p.max_total+' · '+p.max_eta+' min','accept both '+p.max_total+' '+p.max_eta);
+  }
+  if(!report.proposals.length&&!report.joint?.length)node(target,'small','No feasible single adjustment.');
   node(target,'small','Proposals are not applied automatically.');return;
  }
  tile(report.kind==='pareto'?'Non-dominated total':'Matching dishes',report.total);tile('Shown',e.choices?.length||0);
@@ -354,6 +361,7 @@ fetch('/mode').then(r=>{if(!r.ok)throw Error('Unavailable');return r.json()}).th
 let accountBusy=false, registration=false, savedProfile=null;
 // Fixed, read-only draft examples. No send(), fetch(), or cart action here.
 const demoDrafts=Object.freeze({
+ demoPair:'veg up to 1 within 1 minute no peanut',
  demoReset:'new search',
  demoHinglish:'mujhe ek veg dosa chahiye 300 rupaye tak 30 minute ke andar bina peanut',
  demoRefine:'sirf idli dikhao aur 20 minute mein aur bina dairy',

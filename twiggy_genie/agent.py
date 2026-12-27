@@ -43,6 +43,7 @@ class Genie:
         self.router = Orchestrator()
         self.cart_offer = None
         self.negotiation_offer = None
+        self.pair_offer = None
         self.decision_report = None
         self.recovery_quote = None
         self.read_retries = 0
@@ -149,6 +150,8 @@ class Genie:
             await self.call("cancel_preview",quote_id=quote["quote_id"])
 
     async def turn(self,text):
+        if not re.fullmatch(r"accept both [0-9]{1,8} [0-9]{1,4}",text.strip().lower()):
+            self.pair_offer=None
         self.router.begin()
         try:
             return await self._guarded_turn(text)
@@ -283,6 +286,20 @@ class Genie:
             field="max_total" if approval[1]=="budget" else "max_eta"
             plan=accepted_plan(self.filters,offer,field,int(approval[2]),fresh)
             return await self.search(plan)
+        pair=re.fullmatch(r"accept both ([0-9]{1,8}) ([0-9]{1,4})",text)
+        if pair:
+            self.router.select("negotiation_accept")
+            offer,self.pair_offer=self.pair_offer,None
+            values=(int(pair[1]),int(pair[2]))
+            if not offer or offer[0]!=self.filters or values not in offer[1] or self.remembered:
+                return "No current matching pair. Type negotiate again."
+            cart=await self.call("get_cart")
+            if cart.get("blocked") or cart["items"]:
+                return "Clear the cart before changing limits."
+            fresh=await self.call("negotiation_options",**self.filters,**self.point)
+            if fresh["baseline_count"] or values not in {(p["max_total"],p["max_eta"]) for p in fresh.get("joint",[])}:
+                return "Offers changed. Type negotiate again."
+            return await self.search(Plan.model_validate({**self.filters,"max_total":values[0],"max_eta":values[1]}))
         if text=="negotiate":
             self.router.select("negotiate")
             if (not self.filters or self.options or self.remembered or self.semantic_phrase
@@ -296,6 +313,11 @@ class Genie:
             if result["baseline_count"]:
                 return "Current filters now have matches. Run the search again. No constraints changed."
             proposals=result["proposals"]
+            if not proposals and result.get("joint"):
+                pairs=[(p["max_total"],p["max_eta"]) for p in result["joint"][:3]]
+                self.pair_offer=(self.filters.copy(),pairs)
+                lines=[f"INR {c} and {t} min | type accept both {c} {t}" for c,t in pairs]
+                return "Neither limit alone works. Review BOTH proposed caps. Nothing changed.\n"+"\n".join(lines)
             if not proposals:
                 return "No feasible single budget or ETA adjustment under your saved profile and other restrictions. No constraints changed."
             self.negotiation_offer=(self.filters.copy(),proposals)

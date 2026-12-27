@@ -67,7 +67,7 @@ TOOLS = {
     "clear_feedback": (FeedbackClear, "Delete signed-in user feedback only after explicit request. No cart, profile or saved search change."),
     "feedback_recommend": (FeedbackRequest, "Read-only ranking using only explicit feedback and current hard filters. Request explicitly; no order."),
     "what_if_compare": (WhatIfRequest, "Read-only independent hypothetical budget, simulated ETA or quantity comparisons, up to three. Saved profile limits apply. Returns summary only; no writes or implicit selection."),
-    "negotiation_options": (NegotiationRequest, "Read-only minimum feasible adjustment to one explicit budget or ETA cap when no matches. Retain saved profile budget and all other constraints. No writes, no consent implicit."),
+    "negotiation_options": (NegotiationRequest, "Read-only minimum budget or ETA changes. If neither alone works, show Pareto pairs requiring explicit acceptance of both. Retain saved profile budget and all other constraints. No writes, no consent implicit."),
     "pareto_search": (ParetoRequest, "Read-only exact non-dominated trade-offs among eligible dishes: minimize quantity-adjusted price and simulated ETA, maximize rating. Supply coordinates. Never orders."),
     "graph_search": (GraphRequest, "Read-only bounded knowledge graph discovery; authenticated catalogue filters first. Returns typed relationship paths and provenance. No orders or ingredient guarantees."),
     "semantic_search": (SemanticRequest, "Read-only local hybrid discovery of dish names and curated food concepts. Put all dietary, allergy, budget and ETA constraints in typed fields; no neural model or orders."),

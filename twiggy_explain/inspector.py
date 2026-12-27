@@ -42,6 +42,8 @@ def decision(kind,result):
                                  if x.get("field") in ("max_total","max_eta","quantity")])
     if kind=="negotiation":
         return dict(kind=kind,baseline_count=number(result.get("baseline_count")),
+                    joint=[{k:number(p.get(k)) for k in ("max_total","max_eta","extra_inr","extra_minutes")}
+                           for p in result.get("joint",[])[:3]],
                     proposals=[dict(field=p["field"],current=number(p["current"]),proposed=number(p["proposed"]),
                                     matches_at_minimum=number(p["matches_at_minimum"]))
                                for p in result.get("proposals",[])[:2] if p.get("field") in ("max_total","max_eta")])

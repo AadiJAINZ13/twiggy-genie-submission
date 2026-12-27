@@ -70,3 +70,23 @@ class ArenaTests(unittest.IsolatedAsyncioTestCase):
                 await model_router.routed_plan("veg",report,httpx.MockTransport(response))
         self.assertEqual(error.exception.category,"timeout")
         self.assertEqual(report["attempts"][0]["outcome"],"timeout")
+
+
+class MenuReliability(unittest.IsolatedAsyncioTestCase):
+    async def test_catalogue_and_oracle(self):
+        from .resilience import run as stress
+        report=await stress()
+        for passed,total in report["groups"].values():
+            self.assertEqual(passed,total)
+        self.assertEqual(report["joint_oracle_trials"],500)
+        for group in ("insertion_probe","transposition_probe"):
+            self.assertEqual(report[group].get("wrong",0),0)
+            self.assertGreater(report[group].get("correct",0),0)
+
+    async def test_typo_never_orders_or_calls_model(self):
+        from twiggy_genie.planner import plan_search,Blocked
+        from unittest.mock import patch
+        with patch("twiggy_genie.planner.model_plan") as model:
+            with self.assertRaisesRegex(Blocked,"Did you mean"):
+                await plan_search("find masalaa dosa under 300 no peanuts",True)
+            model.assert_not_called()
