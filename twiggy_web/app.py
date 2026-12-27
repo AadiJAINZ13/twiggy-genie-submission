@@ -160,7 +160,8 @@ async def run_turn(session,text,queue):
                     if bot.planner_mode=="local_fallback":
                         answer="Local fallback — review every extracted filter before adding. Re-enter your request if a preference is missing."
                     if bot.alternative_mode:
-                        answer=f"Showing {len(options)} alternative dishes. Only the dish name was broadened; all other limits retained."
+                        target="dish name" if bot.filters.get("q") else "cuisine filter"
+                        answer=f"Showing {len(options)} alternative dishes. Only the {target} was broadened; all other limits retained. Alternatives are not exact matches."
                     if bot.last_recommendation_mode in ("feedback","feedback_cold_start") and bot.recommend_mode=="feedback":
                         answer += " Ranked using your explicit feedback." if bot.last_recommendation_mode=="feedback" else " No feedback yet; catalogue ratings only."
                     elif options[0].get("recommendation_reasons"):
@@ -173,7 +174,7 @@ async def run_turn(session,text,queue):
                     answer="Choose a group meal to add. One catalogue serving per guest; menu tags are not an allergy guarantee."
                 cart_options=[{k:x[k] for k in ("restaurant_name","total_inr")} for x in bot.cart_offer[1]] if bot.cart_offer and answer.startswith("Cart alternatives") else []
                 queue.put_nowait({"answer":answer,"choices":options,"filters":bot.filters if options else {},
-                                  "agent_route":bot.router.last_route,"model_route":bot.model_route,"recovery_pending":bool(bot.recovery_quote),"read_retries":bot.read_retries,"decision":bot.decision_report,"cart_options":cart_options,"meals":meals,"offer_alternatives":bot.alternative_ready,"alternative_mode":bot.alternative_mode and bool(options)})
+                                  "agent_route":bot.router.last_route,"model_route":bot.model_route,"recovery_pending":bool(bot.recovery_quote),"read_retries":bot.read_retries,"decision":bot.decision_report,"cart_options":cart_options,"meals":meals,"offer_alternatives":bot.alternative_ready and bool(bot.filters.get("q")),"offer_other_cuisines":bot.alternative_ready and not bot.filters.get("q") and bool(bot.filters.get("cuisine")),"alternative_mode":bot.alternative_mode and bool(options)})
                 cart=await bot.call("get_cart")
                 cart_event={"cart":cart,"quote":view_quote(bot.quote),"second":bot.second,
                             "order":bot.order_id,"recovery_pending":bool(bot.recovery_quote),"group":bool(bot.remembered and "quantity" not in bot.filters)}

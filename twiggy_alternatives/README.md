@@ -10,6 +10,13 @@ listed allergen exclusions, quantity, spice range, INR subtotal, coordinates
 and ETA. The stricter saved budget and profile restrictions also apply.
 If there are no eligible candidates, it returns an empty list.
 
+A zero-result cuisine-only query offers the separate **Explore other cuisines**
+action (`other cuisines`). The tool retries the original search and, only on
+explicit opt-in, clears the cuisine filter alone. It retains all other limits,
+labels the results as different cuisine rather than equivalent dishes, and
+keeps the original query for refinements. Both a dish and a cuisine cannot be
+relaxed together. No automatic cart or order actions are made.
+
 Ranking uses name-token overlap, curated food families, catalogue rating,
 subtotal, ETA and ID for deterministic ordering. Unrelated dishes are labeled
 "different dish; no verified similarity." It does not claim neural similarity or

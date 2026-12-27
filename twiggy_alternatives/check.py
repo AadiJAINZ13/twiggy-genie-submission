@@ -75,6 +75,62 @@ async def exercise(url):
         await g.turn("confirm")
         assert g.order_id
         print("PASS: explicit alternative opt-in, stale offer rejection, no memory confusion, preview and confirmation")
+        # Use a cuisine not present in a real city; no new catalogue rows.
+        fresh=Genie(client,**point)
+        assert "first" in await fresh.turn("other cuisines")
+        # Bengaluru has no Biryani cuisine. Set up a typed literal plan directly
+        # (the general language parser need not recognize this cuisine label).
+        from twiggy_genie.planner import Plan
+        async def cuisine_search():
+            fresh.router.begin()
+            try:
+                fresh.router.select("search")
+                return await fresh.search(Plan(cuisine="Biryani",diet="veg",exclude=["dairy"],
+                                              max_total=299,max_eta=30,min_spice=4))
+            finally:
+                fresh.router.end()
+        assert "other cuisines" in await cuisine_search()
+        assert not fresh.options and fresh.alternative_ready
+        assert "first" in await fresh.turn("alternatives")
+        assert "first" in await fresh.turn("other cuisines")
+        await cuisine_search()
+        reply=await fresh.turn("other cuisines")
+        assert reply.startswith("Search:") and fresh.alternative_mode and fresh.options
+        assert fresh.filters["cuisine"]=="Biryani" and not fresh.filters["q"]
+        assert all(x["id"] in expected for x in fresh.options)
+        assert all(x["alternative_kind"]=="different cuisine" for x in fresh.options)
+        assert not (await tool(client,"get_cart"))["items"]
+        assert "only" in await fresh.turn("save search")
+        await fresh.turn("add 1")
+        await fresh.turn("preview")
+        assert fresh.quote and fresh.quote["total_inr"]<=275 and fresh.quote["delivery"]["exclude"]==["dairy"]
+        await fresh.turn("cancel")
+        await fresh.turn("clear")
+        for invalid in [dict(q="dosa",cuisine="Biryani",broaden="cuisine"),dict(q="",cuisine="",broaden="cuisine"),dict(q="",cuisine="Biryani")]:
+            await tool(client,"suggest_alternatives",True,**{**args,**invalid})
+        print("PASS: cuisine-only opt-in, stale and ambiguous commands rejected, original filters, independent eligibility, cart preview")
+
+
+    # Natural-language end-to-end cuisine recovery in a different catalogue city.
+    from step11.app import CENTERS
+    profile=Profile(city="Mumbai",diet="veg",budget=149,allergens=["tree_nut"])
+    user,password="alt_"+secrets.token_hex(5),secrets.token_urlsafe(24)
+    store.register(user,password,profile.model_dump_json())
+    token=store.login(user,password)
+    point=dict(zip(("lat","lng"),CENTERS[profile.city]))
+    async with connect(url+"/mcp",token) as client:
+        g=Genie(client,**point)
+        answer=await g.turn("veg desserts under 150 no tree nut")
+        assert "other cuisines" in answer and not g.options
+        assert "suggest_alternatives" not in g.trace
+        answer=await g.turn("other cuisines")
+        assert answer.startswith("Search:") and g.options and g.alternative_mode
+        for item in g.options:
+            d=menu[item["id"]];shop=shops[d["restaurant_id"]]
+            assert shop["city"]==profile.city and shop["is_open"] and shop["cuisine"]!="Desserts"
+            assert d["veg_type"]=="veg" and d["price"]<=149 and "tree_nut" not in d["allergens"]
+        assert not (await tool(client,"get_cart"))["items"]
+        print("PASS: natural language unavailable cuisine recovery with original city, diet, saved budget and tag exclusions")
 
 
 if __name__=="__main__":

@@ -257,6 +257,7 @@ function receive(e){
    for(const a of e.model_route.attempts)node(route,'small',a.model+' · '+a.outcome.replaceAll('_',' ')+(a.status?' · HTTP '+a.status:''));
   }
   if(e.offer_alternatives)action(historyBox,'Find alternatives','alternatives');
+  if(e.offer_other_cuisines)action(historyBox,'Explore other cuisines','other cuisines');
   if(e.answer.startsWith('No matching dish')&&e.decision?.kind==='literal')action(historyBox,'Review possible changes','negotiate');
   if(e.cart_options?.length)e.cart_options.forEach((option,i)=>action(historyBox,'Switch to '+option.restaurant_name+' · ₹'+option.total_inr,'switch '+(i+1)));
   if(e.meals?.length){
@@ -271,7 +272,7 @@ function receive(e){
   }
   if(e.choices?.length){
    const f=e.filters, tags=node(historyBox,'div','','chips');
-   const labels=[!e.alternative_mode&&f.q,f.cuisine,f.restaurant_q, f.quantity>1&&('Qty '+f.quantity),f.diet!=='any'&&f.diet,f.max_total!=null&&'≤ ₹'+f.max_total,f.max_eta&&'≤ '+f.max_eta+' min',f.min_spice&&'Spice ≥ '+f.min_spice,...f.exclude.map(x=>'No '+x)];
+   const labels=[!e.alternative_mode&&f.q,!(e.alternative_mode&&!f.q)&&f.cuisine,f.restaurant_q, f.quantity>1&&('Qty '+f.quantity),f.diet!=='any'&&f.diet,f.max_total!=null&&'≤ ₹'+f.max_total,f.max_eta&&'≤ '+f.max_eta+' min',f.min_spice&&'Spice ≥ '+f.min_spice,...f.exclude.map(x=>'No '+x)];
    labels.filter(Boolean).forEach(s=>node(tags,'span',s));
    node(historyBox,'small',"Refine with ‘sirf dosa dikhao, no dairy’, or ‘under 350’. Use New search to reset.");
    const memory=node(historyBox,'div','','row');if(!e.choices[0].match_kind&&!e.choices[0].pareto_labels&&!e.choices[0].recommendation_reasons&&!e.alternative_mode)action(memory,'Save this search','save search');action(memory,'Forget saved search','forget search');action(memory,'Forget feedback','forget feedback');

@@ -62,7 +62,7 @@ TOOLS = {
     "get_menu": (Menu, "Menu filtered by profile. Exclude listed allergen tags, never guarantee allergy safety."),
     "search_dishes": (Filters, "Search profile city; optional cuisine and restaurant_q. Repeat exclusions as an array. max_total is inclusive INR for quantity. Supply lat and lng for ETA."),
     "recommend_dishes": (RecommendRequest, "Read-only recommendations under current profile and explicit filters. use_history defaults to false; set true only when the user asks for personalized recommendations using recent simulated orders."),
-    "suggest_alternatives": (AlternativeRequest, "Read-only substitutes only after explicit user request. Broaden the literal dish name only; retain every other filter. Returns exact dishes if available. Never add or order."),
+    "suggest_alternatives": (AlternativeRequest, "Read-only substitutes only after explicit user request. Broaden only the literal dish name, or explicitly request broaden=cuisine for a cuisine-only query; retain every other filter. Returns exact dishes if available. Never add or order."),
     "record_feedback": (FeedbackWrite, "Record one explicit like/dislike for a currently profile-eligible dish, only after user request. Account-private; no cart or order."),
     "clear_feedback": (FeedbackClear, "Delete signed-in user feedback only after explicit request. No cart, profile or saved search change."),
     "feedback_recommend": (FeedbackRequest, "Read-only ranking using only explicit feedback and current hard filters. Request explicitly; no order."),

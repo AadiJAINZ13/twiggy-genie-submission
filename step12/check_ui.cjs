@@ -170,6 +170,12 @@ const source=fs.readFileSync(path.join(__dirname,'ui.js'),'utf8');
  assert.match(historyBox.textContent,/Backup model used.*primary.*HTTP 503.*backup.*schema valid/);
  receive({answer:'No matches',choices:[],offer_alternatives:true});
  assert.match(historyBox.textContent,/Find alternatives/);
+ receive({answer:'No matching cuisine',choices:[],offer_other_cuisines:true});
+ assert.match(historyBox.textContent,/Explore other cuisines/);
+ receive({answer:'Other cuisine',choices:[{name:'Dosa',restaurant_name:'Test restaurant',eta_minutes:20,allergens:[],subtotal_inr:149,alternative_reasons:['Other cuisine; not equivalent']}],filters:{q:'',cuisine:'Desserts',diet:'veg',quantity:1,exclude:['tree_nut']},alternative_mode:true});
+ assert.match(historyBox.textContent,/No tree_nut/);
+ assert.ok(!historyBox.textContent.includes('Desserts'));
+
  receive({answer:'Alternatives',choices:[{name:'Dosa',restaurant_name:'Test restaurant',eta_minutes:20,allergens:[],subtotal_inr:272,alternative_reasons:['Different dish; no verified similarity']}],filters:{q:'pizza',diet:'veg',quantity:1,exclude:[]},alternative_mode:true});
  assert.match(historyBox.textContent,/Dosa.*Different dish; no verified similarity/);
  assert.equal(calls.find(x=>x.url==='/chat').opts.headers['X-Session'],'session-test');

@@ -200,6 +200,7 @@ class Genie:
             if text=="recover checkout":
                 return await self.recover_checkout()
             if text=="what if" or text.startswith("what if "):
+                self.alternative_ready=False
                 return await self.what_if(text)
             if not re.fullmatch(r"add meal [1-3]", text):
                 self.meals = []
@@ -303,23 +304,27 @@ class Genie:
                 kind="budget" if p["field"]=="max_total" else "eta"
                 lines.append(f"{kind}: {p['current']} → {p['proposed']} {p['unit']} | {p['matches_at_minimum']} matching dishes | type accept {kind} {p['proposed']}")
             return "Proposed changes (choose one; not applied):\n"+"\n".join(lines)+"\nSaved profile, diet, tags and other filters remain unchanged."
-        if text in ("alternatives","show alternatives","different dish","aur options"):
+        if text in ("alternatives","show alternatives","different dish","aur options","other cuisines"):
             self.router.select("alternatives")
-            if not self.alternative_ready or not self.filters.get("q") or self.remembered:
-                return "Run a literal dish search with no matches first. No cart change."
+            cuisine_only=not self.filters.get("q") and bool(self.filters.get("cuisine"))
+            if (not self.alternative_ready or self.remembered or
+                    (cuisine_only != (text=="other cuisines"))):
+                self.alternative_ready=False
+                return "Run a literal search with no matches first and choose the offered alternative action. No cart change."
             self.options=[]
             self.alternative_ready=False
             cart=await self.call("get_cart")
             if cart.get("blocked") or cart["items"]:
                 return "Clear the active cart before exploring alternatives."
-            result=await self.call("suggest_alternatives",**self.filters,**self.point)
+            result=await self.call("suggest_alternatives",**({"broaden":"cuisine"} if cuisine_only else {}),**self.filters,**self.point)
             self.decision_report=decision("alternative",result)
             self.options=result["items"][:5]
             self.alternative_mode=result["mode"]=="alternatives"
+            target="cuisine" if cuisine_only else "dish name"
             if not self.options:
-                return "No alternative matches all current limits. No constraints were relaxed except the dish name. No cart change."
+                return f"No alternatives within the remaining limits after broadening only the {target}. No cart change."
             if self.alternative_mode:
-                note="Different dishes; only the literal dish name was broadened. All other limits retained."
+                note=f"Different options; only the {target} was broadened. All other limits retained."
             else:
                 note="Exact dish is now available; no limits were broadened."
             rows=[f"{i}. {d['name']} at {d['restaurant_name']} | INR {d['subtotal_inr']} | {d['eta_minutes']} min"
@@ -643,13 +648,15 @@ class Genie:
         self.decision_report=decision(kind,results)
         self.options=results["items"][:5]
         if not self.options:
-            self.alternative_ready=bool(plan.q and not self.semantic_phrase and self.recommend_mode is None and not self.pareto_mode)
+            self.alternative_ready=bool((plan.q or plan.cuisine) and not self.semantic_phrase and self.recommend_mode is None and not self.pareto_mode)
             evidence = self.decision_report.get("availability")
             detail = (" First empty filter stage: " + AVAILABILITY_STAGES[evidence["first_blocker"]]
                       + ". See Decision for cumulative catalogue counts. No preferences changed."
                       if evidence else "")
             if self.alternative_ready:
-                return "No matching dish under your current preferences." + detail + " Type alternatives to broaden only the dish name, not your other constraints. Type negotiate to review possible budget or ETA changes."
+                prompt=(" Type alternatives to broaden only the dish name, not your other constraints." if plan.q else
+                        " Type other cuisines to broaden only the cuisine filter; these are not equivalent dishes.")
+                return "No matching dish under your current preferences." + detail + prompt + " Type negotiate to review possible budget or ETA changes."
             return "No matching dish under your current preferences." + detail + " Try a different dish, change the budget or ETA explicitly, or start a new search. Allergy and diet filters stay in effect during refinements." + (" Type negotiate to review possible changes." if not self.semantic_phrase and self.recommend_mode is None and not self.pareto_mode else "")
         rows=[f"{i}. {d['name']} at {d['restaurant_name']} | INR {d['subtotal_inr']} | "
               f"{d['eta_minutes']} min | tags: {', '.join(d['allergens']) or 'none listed'}"
