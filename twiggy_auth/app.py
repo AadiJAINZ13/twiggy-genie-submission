@@ -68,6 +68,10 @@ class Profile(BaseModel):
         return sorted(set(value))
 
 
+class EvalProfile(Profile):
+    diet: Literal["veg","jain","eggetarian","nonveg"]
+
+
 class Registration(Credentials):
     profile: Profile
 
@@ -102,6 +106,22 @@ def register(body: Registration):
 def login(body: Credentials):
     token = store.login(body.username,body.password.get_secret_value())
     return {"access_token":token,"token_type":"bearer","expires_in":store.TTL}
+
+
+@app.post("/api/eval/token", dependencies=[Depends(throttle)])
+def evaluation_token(body: EvalProfile):
+    import secrets
+    profile = Profile.model_validate({
+        **body.model_dump(),
+        "diet": "egg" if body.diet == "eggetarian" else body.diet
+    })
+    username = "eval_" + secrets.token_hex(12)
+    password = secrets.token_urlsafe(32)
+    store.register(username,password,profile.model_dump_json())
+    return JSONResponse(
+        {"token":store.login(username,password)},
+        headers={"Cache-Control":"no-store"}
+    )
 
 
 def token(credentials: Annotated[HTTPAuthorizationCredentials | None, Depends(HTTPBearer(auto_error=False))]):

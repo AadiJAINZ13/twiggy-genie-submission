@@ -113,6 +113,11 @@ def status(order_id: str,user: User):
         return svc.receipt(order)
 
 
+@router.post("/orders/{order_id}/cancel")
+def cancel_order(order_id: str,user: User):
+    return svc.cancel_order(user["id"],order_id)
+
+
 @app.middleware("http")
 async def protect_cache(request, call_next):
     response = await call_next(request)

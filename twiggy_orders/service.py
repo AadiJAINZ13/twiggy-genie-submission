@@ -162,8 +162,36 @@ def receipt(row):
     view = json.loads(row["snapshot"])
     end = view["eta_minutes"]*60
     status = ("delivered" if elapsed >= end else "out_for_delivery" if elapsed >= end*0.75
-              else "preparing" if elapsed >= 30 else "placed")
+              else "preparing" if elapsed >= 30 else "accepted" if elapsed >= 10 else "placed")
+    if "cancelled_at_unix" in view:
+        status = "cancelled"
     return dict(**view,order_id=row["id"],created_at_unix=row["created"],status=status)
+
+
+def cancel_order(uid,key):
+    with store.connection() as db:
+        db.execute("BEGIN IMMEDIATE")
+        row = db.execute(
+            "SELECT * FROM orders WHERE owner=? AND id=?",
+            (uid,key)
+        ).fetchone()
+        if row is None:
+            raise HTTPException(404,"Order not found")
+        state = receipt(row)
+        if state["status"] == "cancelled":
+            return state
+        if state["status"] in ("out_for_delivery","delivered"):
+            raise HTTPException(409,"Order can no longer be cancelled")
+        snapshot = json.loads(row["snapshot"])
+        snapshot["cancelled_at_unix"] = int(time.time())
+        db.execute(
+            "UPDATE orders SET snapshot=? WHERE owner=? AND id=?",
+            (json.dumps(snapshot),uid,key)
+        )
+        return receipt(db.execute(
+            "SELECT * FROM orders WHERE owner=? AND id=?",
+            (uid,key)
+        ).fetchone())
 
 
 def cancel_preview(uid,key):

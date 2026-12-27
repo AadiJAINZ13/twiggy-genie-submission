@@ -39,6 +39,22 @@ async def run_checks(url):
             return (await http.post("/auth/login",json=cred)).raise_for_status().json()["access_token"]
 
         assert (await http.post("/mcp")).status_code==401
+        profile = dict(city="Bengaluru",diet="eggetarian",budget=500,allergens=["peanut"])
+        first = await http.post("/api/eval/token",json=profile)
+        second = await http.post("/api/eval/token",json=profile)
+        assert first.status_code == second.status_code == 200
+        assert first.headers["cache-control"] == "no-store"
+        tokens = [x.json()["token"] for x in (first,second)]
+        assert tokens[0] != tokens[1]
+        owners = []
+        for token in tokens:
+            identity = (await http.get("/me",headers={"Authorization":"Bearer "+token})).json()
+            assert identity["profile"]["diet"] == "egg"
+            owners.append(identity["id"])
+        assert owners[0] != owners[1]
+        async with connect(url+"/mcp",tokens[0]) as evaluator:
+            assert not (await tool(evaluator,"view_cart"))["items"]
+        assert (await http.post("/api/eval/token",json=dict(profile,diet="invalid"))).status_code == 422
         a,b = await login("alice"),await login("bobby")
         async with connect(url+"/mcp",a) as alice,connect(url+"/mcp",b) as bob:
             tools = (await alice.list_tools()).tools
@@ -75,7 +91,9 @@ async def run_checks(url):
             for flag in [False,"true"]:
                 await tool(alice,"place_order",True,quote_id=key,confirmed=flag)
             print("PASS: stale cart, changed quote, foreign quote, absent consent and string coercion")
-            order = await tool(alice,"place_order",quote_id=key,confirmed=True)
+            await tool(alice,"place_order",True,confirmation_id=key,confirmed=False)
+            await tool(alice,"place_order",True,confirmation_id=key,quote_id="a"*32,confirmed=True)
+            order = await tool(alice,"place_order",confirmation_id=key,confirmed=True)
             assert order["total_inr"]==343
             assert order["order_id"]==(await tool(alice,"place_order",quote_id=key,confirmed=True))["order_id"]
             await tool(bob,"get_order_status",True,order_id=order["order_id"])
@@ -83,6 +101,13 @@ async def run_checks(url):
             assert (await tool(bob,"recover_checkout",quote_id=key))=={"resolution":"not_placed"}
             recovered=await tool(alice,"recover_checkout",quote_id=key)
             assert recovered["resolution"]=="placed" and recovered["order"]["order_id"]==order["order_id"]
+            oid = order["order_id"]
+            assert (await tool(alice,"track_order",order_id=oid))["order_id"] == oid
+            await tool(bob,"cancel_order",True,order_id=oid)
+            assert (await tool(alice,"cancel_order",order_id=oid))["status"] == "cancelled"
+            assert (await tool(alice,"cancel_order",order_id=oid))["status"] == "cancelled"
+            assert (await tool(alice,"track_order",order_id=oid))["status"] == "cancelled"
+            print("PASS: official token, aliases and owner-scoped cancellation")
             await add(4)
             revoked=await preview(5)
             assert (await tool(alice,"recover_checkout",quote_id=revoked))=={"resolution":"not_placed"}

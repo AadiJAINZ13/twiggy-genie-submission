@@ -156,3 +156,13 @@ required.
 
 For full historical feature explanations and usage examples, see
 [extended project documentation](PROJECT_FEATURES.md).
+
+## Organizer MCP contract
+
+POST /api/eval/token with JSON {"city":"Bengaluru","diet":"veg","allergens":["peanut"],"budget":500} returns a fresh isolated bearer token. Tokens expire in one hour. The endpoint is rate limited.
+
+Connect an authenticated Streamable HTTP MCP client to /mcp.
+
+Required tools: search_restaurants, get_menu, add_to_cart, view_cart, preview_order, place_order, track_order, cancel_order.
+
+Fetch cart revision before mutation. Preview returns confirmation_id, identical to quote_id. Explicit confirmation and high-value second approval remain mandatory. Cancellation is owner-scoped and unavailable after dispatch. All orders are simulated.

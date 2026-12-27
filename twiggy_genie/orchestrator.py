@@ -25,11 +25,12 @@ SPECIALISTS = (
     worker("Recommendation", "recommend_dishes", "pareto_search", "feedback_recommend"),
     worker("Meal planner", "plan_meal"),
     worker("Memory", "save_search_memory", "get_search_memory", "delete_search_memory", "record_feedback", "clear_feedback"),
-    worker("Cart", "get_cart", "add_to_cart", "update_cart", "clear_cart", "add_meal"),
+    worker("Cart", "view_cart", "get_cart", "add_to_cart", "update_cart", "clear_cart", "add_meal"),
     worker("Cart optimization", "compare_cart", "swap_cart"),
     worker("Checkout", "preview_order", "place_order"),
     worker("Safety", "cancel_preview", "recover_checkout"),
-    worker("Order status", "get_order_status"),
+    worker("Order status", "get_order_status", "track_order"),
+    worker("Order cancellation", "cancel_order"),
 )
 TOOL_OWNERS = MappingProxyType({tool: w for w in SPECIALISTS for tool in w.tools})
 SEARCH = frozenset(("search_dishes", "semantic_search", "recommend_dishes", "graph_search", "pareto_search", "feedback_recommend"))

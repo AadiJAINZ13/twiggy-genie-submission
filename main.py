@@ -45,7 +45,7 @@ async def dispatch(scope,receive,send):
                                   headers={"Cache-Control":"no-store"})(scope,receive,send)
     if path=="/start":
         return await JSONResponse({"detail":"Create or sign in to an account at /account"},404)(scope,receive,send)
-    if path in ("/mcp","/docs","/openapi.json","/redoc") or path.startswith(PUBLIC_API_PREFIXES):
+    if path in ("/mcp","/docs","/openapi.json","/redoc","/api/eval/token") or path.startswith(PUBLIC_API_PREFIXES):
         return await gateway(scope,receive,send)
     return await web_app(scope,receive,send)
 
