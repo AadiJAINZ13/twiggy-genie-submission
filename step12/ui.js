@@ -2,7 +2,7 @@ const $=id=>document.getElementById(id);
 const historyBox=$('history'), cart=$('cart'), tools=$('tools');
 let session='', running=false, lastTool, toolCount=0, small=()=>innerWidth<=850;
 const tabs=['Cart','Activity','Analytics','Decision'];
-let activePanel='Cart', theme='light';
+let activePanel='Cart', theme='light', recoveredCart=false;
 function selectPanel(name,focus=false){
  if(!tabs.includes(name))return;
  activePanel=name;
@@ -71,6 +71,7 @@ $('ocrRead').onclick=async()=>{
  ocrBusy=true;syncOCR();$('ocrText').value='';$('ocrStatus').textContent='Reading locally…';
  try{
   const r=await fetch('/account/menu-ocr',{method:'POST',headers:{'Content-Type':'image/png','X-Genie':'1','X-Session':sid},body:file});
+  if(r.status===401&&sid===session){returnToLogin('Your session ended. Sign in again.');return;}
   const result=await r.json();
   if(epoch!==ocrEpoch||sid!==session||$('chatMain').hidden)return;
   if(!r.ok)throw Error(typeof result.detail==='string'?result.detail:'OCR failed.');
@@ -89,11 +90,16 @@ function action(parent,title,cmd,cls=''){
 function showCart(event){
  cart.replaceChildren();
  const c=event.cart, q=event.quote, item=c.items?.[0];
+ if(!c.blocked&&!c.items?.length)recoveredCart=false;
  if(event.recovery_pending){node(cart,'p','Checkout outcome uncertain. Resolve the earlier quote first.','warn');action(cart,'Recover checkout','recover checkout','go');return}
  const count=c.items?.reduce((total,line)=>total+line.quantity,0)||0;
  $('cartCount').textContent=String(count);
  $('basket').textContent='Cart '+count+' ↓';
  if(c.blocked){node(cart,'p',c.blocked,'warn');action(cart,'Clear','clear');return}
+ if(recoveredCart&&item){
+  for(const line of c.items){node(cart,'p',line.name,'cart-name');node(cart,'small',line.quantity+' × ₹'+line.unit_inr+' = ₹'+line.line_inr);}
+  node(cart,'b','Saved cart · ₹'+c.total_inr);node(cart,'p','Previous search constraints are not restored. To preserve them safely, clear and select again using the same requirements.','warn');action(cart,'Clear saved cart','clear');return;
+ }
  if(item){
   for(const lineItem of c.items){
    node(cart,'p',lineItem.name,'cart-name');
@@ -177,6 +183,7 @@ function inspectDecision(e){
   for(const p of report.proposals){
    const box=node(target,'div','','decision-result');node(box,'b',names[p.field]+': '+n(p.current)+' → '+n(p.proposed));
    node(box,'small',n(p.matches_at_minimum)+' matches at proposed limit · approval required');
+   if((p.field==='max_total'||p.field==='max_eta')&&Number.isSafeInteger(p.proposed))action(box,'Accept '+(p.field==='max_total'?'budget ₹':'ETA ')+p.proposed+(p.field==='max_eta'?' min':''),'accept '+(p.field==='max_total'?'budget ':'eta ')+p.proposed);
   }
   if(!report.proposals.length)node(target,'small','No feasible single adjustment.');
   node(target,'small','Proposals are not applied automatically.');return;
@@ -304,7 +311,7 @@ function receive(e){
 }
 async function post(path,body){
  const r=await fetch(path,{method:'POST',headers:{'Content-Type':'application/json','X-Genie':'1','X-Session':session},body:JSON.stringify(body)});
- if(!r.ok){const body=await r.json().catch(()=>({}));throw Error(r.status===401?'Session expired or credentials invalid. Sign in again.':(typeof body.detail==='string'?body.detail:'Request failed'));}
+ if(!r.ok){const body=await r.json().catch(()=>({}));if(r.status===401&&session){const message='Your session ended. Sign in again. Review saved cart and recent orders before retrying checkout.';returnToLogin(message);throw Error(message)}throw Error(r.status===401?'Invalid username or password. Create an account if this is a new database.':(typeof body.detail==='string'?body.detail:'Request failed'));}
  return r;
 }
 async function send(text){
@@ -317,7 +324,7 @@ async function send(text){
  lastTool=null;toolCount=0;$('toolCount').textContent='0';tools.textContent='Waiting for tool call…';
  document.querySelectorAll('#history [data-send]').forEach(b=>b.remove());
  document.querySelectorAll('[data-send],form button').forEach(b=>b.disabled=true);
- $('intro')?.remove();$('text').value='';$('busy').textContent='Working…';
+ $('intro')?.remove();$('text').value='';$('featureStatus').textContent='';$('busy').textContent='Working…';
  node(historyBox,'div',text,'me');historyBox.scrollTop=historyBox.scrollHeight;
  try{
   const r=await post('/chat',{text}), reader=r.body.pipeThrough(new TextDecoderStream()).getReader();
@@ -331,11 +338,11 @@ async function send(text){
    selectPanel('Cart');
    if(small())$('panelCart').scrollIntoView({behavior:'smooth',block:'start'});
   }
- }catch(err){resetDecision('Turn interrupted; no current evidence.');node(historyBox,'div',String(err.message),'bot warn');cart.replaceChildren();action(cart,'Check cart','cart');action(cart,'Recover checkout','recover checkout');historyBox.scrollTop=historyBox.scrollHeight}
+ }catch(err){if(session){resetDecision('Turn interrupted; no current evidence.');node(historyBox,'div',String(err.message),'bot warn');cart.replaceChildren();action(cart,'Check cart','cart');action(cart,'Recover checkout','recover checkout');historyBox.scrollTop=historyBox.scrollHeight}}
  finally{
   running=false;$('busy').textContent='';
   document.querySelectorAll('[data-send],form button').forEach(b=>b.disabled=false);
-  if(!small())$('text').focus();
+  if(session&&!small())$('text').focus();
  }
 }
 $('form').onsubmit=e=>{e.preventDefault();const text=$('text').value;if(!voice||voice.beforeSubmit(text))send(text)};
@@ -347,7 +354,7 @@ let accountBusy=false, registration=false, savedProfile=null;
 // Fixed, read-only draft examples. No send(), fetch(), or cart action here.
 const demoDrafts=Object.freeze({
  demoReset:'new search',
- demoHinglish:'mujhe do veg dosa chahiye 300 rupaye tak 30 minute ke andar bina peanut',
+ demoHinglish:'mujhe ek veg dosa chahiye 300 rupaye tak 30 minute ke andar bina peanut',
  demoRefine:'sirf idli dikhao aur 20 minute mein aur bina dairy',
  demoEmpty:'mujhe dosa 1 rupaye tak',
  demoWhatIf:'what if budget 300 | eta 30'
@@ -373,6 +380,58 @@ $('demoDecision').onclick=()=>{
  if(small())$('panelDecision').scrollIntoView({behavior:'auto',block:'start'});
 };
 
+const featureDrafts=Object.freeze({
+ search:'spicy veg under 300 within 30 minutes no peanut',
+ group:'meal for 4 under 1500 veg no peanut',
+ graph:'graph nashta | veg | under 300 | no peanut',
+ discover:'discover nashta | veg | under 300 | no peanut',
+ pareto:'pareto | veg | under 300 | within 30 minutes',
+ rated:'recommend rated | veg | under 300',
+ personal:'recommend | veg | under 300',
+ feedback:'recommend feedback | veg | under 300',
+ recall:'recall search', whatif:'what if budget 300 | eta 30'
+});
+$('prepareFeature').onclick=()=>{
+ const target=$('featureStatus'),text=featureDrafts[$('featureSelect').value];
+ if(!session||running||accountBusy||ocrBusy||voice?.active()||!text){target.textContent='Finish your current action first.';return;}
+ if($('text').value.trim()&&$('text').value!==text){target.textContent='Finish or clear the current draft first.';$('text').focus();return;}
+ voice?.reset();$('text').value=text;$('text').focus();
+ target.textContent=$('featureSelect').value==='group'?'Review your draft. Saved total budget still applies to the whole group.':'Review and press Send. Use New search first for a different search mode.';
+ if(small())$('form').scrollIntoView({behavior:'auto',block:'nearest'});
+};
+function clearOrderHistory(){
+ $('orderHistoryList').replaceChildren();
+ node($('orderHistoryList'),'small','View orders from this account, including previous sessions.');
+}
+$('orderHistory').onclick=()=>accountCall(async()=>{
+ if(!session)return;
+ const sid=session, target=$('orderHistoryList');
+ target.replaceChildren();node(target,'small','Loading recent orders…');
+ try{
+  const data=await (await post('/account/orders',{})).json();
+  if(session!==sid)return;
+  target.replaceChildren();
+  if(!data.orders.length)node(target,'small','No simulated orders yet.');
+  for(const item of data.orders){
+   const card=node(target,'div','','receipt');
+   node(card,'b',item.status.replaceAll('_',' ')+' · ₹'+item.total_inr);
+   node(card,'small',item.order_id);
+   node(card,'small',new Date(item.created_at_unix*1000).toLocaleString());
+  }
+ }catch(err){if(session===sid){target.replaceChildren();node(target,'p',err.message,'warn');}throw err;}
+});
+function returnToLogin(message){
+ session='';savedProfile=null;registration=false;recoveredCart=false;
+ voice?.reset();clearOCR();clearTrace();clearOrderHistory();resetDecision();showAnalytics(null);
+ historyBox.replaceChildren();cart.replaceChildren();tools.replaceChildren();
+ $('text').value='';$('password').value='';setPasswordVisible(false);
+ $('profileLabel').textContent='Sign in';$('profileSummary').replaceChildren();
+ $('chatMain').hidden=true;$('accountPanel').hidden=false;
+ $('accountTitle').textContent='Sign in to Genie';$('register').textContent='Create account';
+ for(const id of ['credentials','signIn','register'])$(id).hidden=false;
+ for(const id of ['profileFields','saveProfile','closeProfile','cancelRegister','profileToggle','logout','basket'])$(id).hidden=true;
+ $('accountError').textContent=message;$('username').focus();
+}
 const initialIntro=historyBox.innerHTML;
 function setPasswordVisible(visible){
  $('password').type=visible?'text':'password';
@@ -434,12 +493,12 @@ $('cancelRegister').onclick=()=>{
 $('signIn').onclick=()=>accountCall(async()=>{
  const credentials=validateCredentials();setPasswordVisible(false);$('password').value='';
  const data=await (await post('/account/login',credentials)).json();
- session=data.session;clearTrace();resetDecision();selectPanel('Cart');showAnalytics(data.analytics);fillProfile(data.user.profile);$('accountPanel').hidden=true;$('chatMain').hidden=false;
+ session=data.session;recoveredCart=!!(data.cart.blocked||data.cart.items?.length);clearOrderHistory();clearTrace();resetDecision();selectPanel('Cart');showAnalytics(data.analytics);fillProfile(data.user.profile);$('accountPanel').hidden=true;$('chatMain').hidden=false;
  $('profileToggle').hidden=false;$('logout').hidden=false;$('basket').hidden=false;
  historyBox.innerHTML=initialIntro;
- if(data.cart.blocked||data.cart.items?.length)node(historyBox,'div','Saved cart recovered. Clear it before a fresh search, then select again.','bot');
+ if(recoveredCart)node(historyBox,'div','Saved cart recovered. Review its contents in Cart. To keep previous search constraints safe, clear and select again.','bot');
  showCart({cart:data.cart});
- if(data.cart.items?.length){cart.replaceChildren();node(cart,'p','Saved cart · ₹'+data.cart.total_inr);action(cart,'Clear saved cart','clear')}
+ 
 });
 $('profileToggle').onclick=()=>{
  if(accountBusy||running||ocrBusy)return;

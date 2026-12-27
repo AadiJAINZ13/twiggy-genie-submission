@@ -19,7 +19,7 @@ const listeners={}, storage={};
 const document={documentElement:new Element(),getElementById:id=>elements[id],createElement:()=>new Element(),addEventListener(name,fn){listeners[name]=fn},
  querySelectorAll:q=>q.includes('name=allergen')?allergens.filter(e=>!q.includes(':checked')||e.checked):[]};
 const profile={city:'Pune',diet:'veg',budget:299,allergens:['peanut']};
-const calls=[];
+const calls=[];let expireChat=false;
 const fetch=async (url,opts={})=>{
  calls.push({url,opts});
  if(url==='/account/ocr-mode')return new Response(JSON.stringify({available:true}));
@@ -27,7 +27,9 @@ const fetch=async (url,opts={})=>{
  if(url==='/mode')return new Response(JSON.stringify({llm:true}));
  if(url==='/account/register')return new Response(JSON.stringify({id:'test-user',username:'demo_user'}),{status:201});
  if(url==='/account/login')return new Response(JSON.stringify({session:'session-test',user:{profile},cart:{items:[],total_inr:0}}));
+ if(url==='/account/orders')return new Response(JSON.stringify({orders:[{order_id:'receipt-fixture',status:'placed',created_at_unix:1700000000,total_inr:272}]}));
  if(url==='/account/trace')return new Response(JSON.stringify({schema_version:1,turns:[{turn:1}]}));
+ if(url==='/chat'&&expireChat)return new Response(JSON.stringify({detail:'Expired'}),{status:401});
  if(url==='/chat')return new Response([
  {tool:'search_dishes',state:'running'},{tool:'search_dishes',state:'done'},
  {answer:'Found 1',choices:[{name:'<script>Dish</script>',restaurant_name:'Test restaurant',eta_minutes:20,allergens:[],subtotal_inr:272}],filters:{diet:'veg',quantity:1,max_total:299,max_eta:30,min_spice:4,exclude:['peanut']}},
@@ -37,7 +39,7 @@ const fetch=async (url,opts={})=>{
 let speech;
 class Recognition {constructor(){speech=this;}start(){}abort(){}}
 const context=vm.createContext({document,fetch,innerWidth:1200,TextDecoderStream,console,assert,calls,profile,
- SpeechRecognition:Recognition,setTimeout,clearTimeout,getSpeech:()=>speech,listeners,storage,localStorage:{getItem:k=>storage[k]??null,setItem:(k,v)=>storage[k]=v},matchMedia:()=>({matches:false})});
+ SpeechRecognition:Recognition,setTimeout,clearTimeout,getSpeech:()=>speech,expireSession:()=>{expireChat=true},listeners,storage,localStorage:{getItem:k=>storage[k]??null,setItem:(k,v)=>storage[k]=v},matchMedia:()=>({matches:false})});
 vm.runInContext(fs.readFileSync(path.join(__dirname,'../step11/voice.js'),'utf8'),context);
 const source=fs.readFileSync(path.join(__dirname,'ui.js'),'utf8');
 (async()=>{
@@ -86,7 +88,7 @@ const source=fs.readFileSync(path.join(__dirname,'ui.js'),'utf8');
  assert.equal($('text').value,'my unsent text');
  assert.match($('demoStatus').textContent,/clear your current draft/);
  $('text').value='';$('demoHinglish').onclick();
- assert.match($('text').value,/mujhe do veg dosa.*bina peanut/);
+ assert.match($('text').value,/mujhe ek veg dosa.*bina peanut/);
  assert.match($('demoStatus').textContent,/press Send manually/);
  assert.equal(calls.filter(x=>x.url==='/chat').length,demoCalls);
  $('text').value='';$('demoEmpty').onclick();assert.equal($('text').value,'mujhe dosa 1 rupaye tak');
@@ -97,6 +99,14 @@ const source=fs.readFileSync(path.join(__dirname,'ui.js'),'utf8');
  assert.equal(calls.filter(x=>x.url==='/chat').length,demoCalls);
  selectPanel('Cart');
  assert.equal($('panelCart').hidden,false);
+ $('featureSelect').value='graph';$('text').value='unsubmitted';$('prepareFeature').onclick();
+ assert.equal($('text').value,'unsubmitted');$('text').value='';$('prepareFeature').onclick();
+ assert.match($('text').value,/graph nashta/);$('text').value='';
+ await $('orderHistory').onclick();assert.match($('orderHistoryList').textContent,/receipt-fixture/);
+ recoveredCart=true;showCart({cart:{items:[{name:'Recovered dish',quantity:1,unit_inr:272,line_inr:272}],total_inr:272}});
+ assert.match(cart.textContent,/Recovered dish.*Previous search constraints.*Clear saved cart/);
+ assert.ok(!cart.textContent.includes('Review order'));
+ showCart({cart:{items:[],total_inr:0}});assert.equal(recoveredCart,false);
  $('tabActivity').onclick();
  $('tabActivity').listeners.keydown({key:'ArrowRight',preventDefault(){}});
  assert.equal($('tabAnalytics').focused,true);
@@ -178,6 +188,7 @@ const source=fs.readFileSync(path.join(__dirname,'ui.js'),'utf8');
  assert.match(cart.textContent,/test-receipt.*Track order/);
  $('profileToggle').onclick();$('city').value='Delhi';$('closeProfile').onclick();$('profileToggle').onclick();
  assert.equal($('city').value,'Pune');
+ const preExpiry=calls.filter(x=>x.url==='/chat').length;expireSession();await send('cart');assert.equal(session,'');assert.equal($('chatMain').hidden,true);assert.match($('accountError').textContent,/session ended/i);assert.ok(!$('orderHistoryList').textContent.includes('receipt-fixture'));assert.equal(calls.filter(x=>x.url==='/chat').length,preExpiry+1);
 })()`,context);
  console.log('UI_RENDER_CHECK_OK');
 })().catch(e=>{console.error(e);process.exitCode=1});

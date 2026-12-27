@@ -94,6 +94,15 @@ async def login(body:Credentials):
         return {"session":sid,"user":user,"cart":cart,"analytics":web.sessions[sid].metrics.snapshot()}
 
 
+@app.post("/account/orders")
+async def recent_orders(x_session: str = Header("")):
+    session = lookup(x_session)
+    result = await commerce("GET", "/orders", session.token)
+    if lookup(x_session) is not session:
+        raise HTTPException(401, "Session expired.")
+    return result
+
+
 @app.post("/account/analytics")
 async def analytics(x_session:str=Header("")):
     session=lookup(x_session)

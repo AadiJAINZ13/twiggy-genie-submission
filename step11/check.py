@@ -53,12 +53,22 @@ async def exercise(url):
             assert not (await turn(b["session"],"cart"))[-1]["cart"]["items"]
             headers={"X-Session":a["session"]}
             assert (await client.post("/account/profile",headers=headers,json=dict(profile,budget=500))).status_code==409
-            await turn(a["session"],"clear")
+            assert (await client.post("/account/orders",json={})).status_code==401
+            await turn(a["session"],"preview")
+            order=(await turn(a["session"],"confirm"))[-1]["order"]
+            assert order
+            own=(await client.post("/account/orders",headers=headers,json={})).raise_for_status().json()
+            assert len(own["orders"])==1 and own["orders"][0]["order_id"]==order
+            assert set(own["orders"][0])=={"order_id","created_at_unix","status","total_inr"}
+            assert (await client.post("/account/orders",headers={"X-Session":b["session"]},json={})).raise_for_status().json()=={"orders":[]}
             changed=(await client.post("/account/profile",headers=headers,json=dict(profile,allergens=["peanut","soy"],budget=450))).raise_for_status().json()
             (await client.post("/account/logout",headers=headers)).raise_for_status()
             assert (await client.post("/chat",headers=headers,json={"text":"cart"})).status_code==401
             again=await login(creds)
             assert again["user"]["profile"]==changed
+            assert (await client.post("/account/orders",headers=headers,json={})).status_code==401
+            resumed=(await client.post("/account/orders",headers={"X-Session":again["session"]},json={})).raise_for_status().json()
+            assert resumed["orders"][0]["order_id"]==order
             assert (await turn(again["session"],"cart"))[-1]["cart"]["items"]==[]
             assert (await login(other))["user"]["profile"]==profile
             print("PASS login, password rejection, isolation, saved profile, cart protection, logout and generic query normalization")

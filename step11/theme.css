@@ -165,3 +165,13 @@ legend{margin-bottom:12px}.allergens{display:flex;flex-wrap:wrap;gap:7px;margin:
 .demo-step strong{font-size:13px}
 .demo-card button{font-size:12px;min-height:35px;white-space:normal;text-align:left}
 #demoStatus:not(:empty){display:block;margin:8px 0;color:var(--accent);font-weight:650}
+
+.feature-bar{display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:7px 16px;border-bottom:1px solid var(--line);font-size:12px}
+.feature-bar select{min-width:0;flex:1;max-width:100%;padding:6px;border:1px solid var(--line);background:var(--field);border-radius:8px}
+.feature-bar button{min-height:32px;font-size:12px;padding:5px 9px}
+.feature-bar small:empty{display:none}.feature-bar small{width:100%;color:var(--muted)}
+.order-history{border-top:1px solid var(--line);margin-top:15px;padding-top:12px}
+.order-history h3{font-size:14px;margin:0 0 8px}
+.order-history button{font-size:12px;min-height:32px;margin-bottom:8px}
+.order-history .receipt{margin:6px 0}
+@media(max-width:480px){.feature-bar{padding:5px 10px;gap:5px}.feature-bar label{font-size:11px}.feature-bar select{font-size:12px}.welcome-hero{padding:18px}.welcome-hero h1{font-size:36px}}

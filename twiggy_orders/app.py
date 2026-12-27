@@ -92,6 +92,17 @@ def recover(body: CancelPreview,user: User):
     return svc.recover_checkout(user["id"],body.quote_id)
 
 
+@router.get("/orders")
+def recent_orders(user: User):
+    """Bounded, owner-only, read-only summary; no delivery or private account data."""
+    with store.connection() as db:
+        rows = db.execute("SELECT * FROM orders WHERE owner=? ORDER BY created DESC,id DESC LIMIT 10",
+                          (user["id"],)).fetchall()
+        receipts = [svc.receipt(row) for row in rows]
+    return {"orders": [{k: item[k] for k in ("order_id", "created_at_unix", "status", "total_inr")}
+                       for item in receipts]}
+
+
 @router.get("/orders/{order_id}")
 def status(order_id: str,user: User):
     with store.connection() as db:

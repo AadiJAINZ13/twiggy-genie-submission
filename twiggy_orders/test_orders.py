@@ -85,6 +85,18 @@ class Orders(unittest.IsolatedAsyncioTestCase):
         await self.put(qty=True,code=422)
         await self.api("PUT","/cart/items",dict(revision=0,dish_id="D0001",quantity=1,price=1),422)
 
+    async def test_recent_orders_owner_scoped(self):
+        await self.api("GET", "/orders", code=401, actor={})
+        self.assertEqual(await self.api("GET", "/orders"), {"orders": []})
+        key = await self.setup_quote()
+        order = await self.confirm(key)
+        result = (await self.api("GET", "/orders"))["orders"]
+        self.assertEqual(len(result), 1)
+        self.assertEqual(result[0]["order_id"], order["order_id"])
+        self.assertEqual(set(result[0]), {"order_id", "created_at_unix", "status", "total_inr"})
+        bob = await self.account("bob")
+        self.assertEqual(await self.api("GET", "/orders", actor=bob), {"orders": []})
+
     async def test_stale_cart(self):
         key = await self.setup_quote()
         await self.put(0,qty=2,code=409)
